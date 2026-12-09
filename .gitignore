@@ -1,0 +1,19 @@
+# Raw and row-level data are not published (owner names and addresses)
+raw/
+output/
+*.csv
+*.xls
+*.xlsx
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+*.txt
+*.pdf
+*.zip
+# Keys and local settings
+.Renviron
+.Rprofile
+.env
+settings*.json

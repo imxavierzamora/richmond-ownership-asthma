@@ -5,7 +5,13 @@
 import os, csv, time
 from qgis.core import (QgsVectorLayer, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsProject,
                        QgsGeometry, QgsFeature, QgsVectorFileWriter, QgsFeatureRequest)
-ROOT = "/Users/xavierzamora/Desktop/J-School/J221 DataViz/QGIS/Own vs Rent"
+import os
+try:
+    # project folder = the folder above scripts/
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+except NameError:
+    # QGIS Python console has no __file__: run from the project folder, or set ROOT here
+    ROOT = os.getcwd()
 GEOJSON = os.path.join(ROOT, "Chevron_Richmond_owned_parcels.geojson")
 SHP = os.path.join(ROOT, "raw/Parcels_Public_November2026/Parcels_Public.shp")
 COUNTIES = os.path.join(ROOT, "raw/reference/counties_CA_cb2020_500k_simplified.geojson")

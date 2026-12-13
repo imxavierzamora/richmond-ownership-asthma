@@ -1,7 +1,7 @@
 """Add the five Bay Area refineries from the earlier refinery project to the countywide detailed map.
-Inputs : output/map_build_countywide/page_template_countywide.html, output/map_build_countywide/data.json,
+Inputs : output/map_build_countywide/page_template_countywide_v2.html, output/map_build_countywide/data.json,
          raw/Original Asthma Refinery Map Project/asthma-refinery-map/refineries.json (EIA Table 3 capacity by Jan. 1 year, EPA FRS locations)
-Output : output/map_build_countywide/index_refineries.html
+Output : output/map_build_countywide/index_refineries_v2.html
 Run    : python3 -I scripts/09_map_make_refineries.py   (from the project folder)"""
 import json, os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,7 +21,7 @@ for x in src:
                  "last": max((int(k) for k, v in y.items() if v and v.get("cap")), default=None)})
 assert len(refs) == 5
 data = json.load(open(B + "/data.json")); data["refineries"] = refs
-t = open(B + "/page_template_countywide.html", encoding="utf-8").read()
+t = open(B + "/page_template_countywide_v2.html", encoding="utf-8").read()
 def rep(old, new):
     global t
     assert t.count(old) == 1, (t.count(old), old[:70]); t = t.replace(old, new)
@@ -29,6 +29,7 @@ def rep(old, new):
 rep('<g id="gRing"></g><g id="gLabels"></g>', '<g id="gRing"></g><g id="gLabels"></g><g id="gRefs"></g>')
 css = '''.refm{fill:#17212b;fill-opacity:.88;stroke:#fff;stroke-width:1.6px;vector-effect:non-scaling-stroke;cursor:pointer}
 .refm.gone{fill:#fff;fill-opacity:.75;stroke:#17212b;stroke-width:1.6px;stroke-dasharray:3 2}
+.refld{stroke:#17212b;stroke-width:1.2px;vector-effect:non-scaling-stroke;pointer-events:none}
 .refm:focus{outline:none;stroke:#0b5fff;stroke-width:3px}
 .reflbl{font:700 var(--lfs,5px)/1 var(--sans);fill:#17212b;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-opacity:.9;stroke-linejoin:round;pointer-events:none}
 .sw i.refkey{border-radius:50%;background:#17212b;border:1.5px solid #fff;box-shadow:0 0 0 1px #17212b;width:12px;height:12px}
@@ -40,8 +41,8 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
 </style>'''
 i = t.rindex('</style>'); t = t[:i] + css + t[i + len('</style>'):]
 # 2. toggle
-rep('<label class="chk" style="margin-left:auto"><input type="checkbox" id="lblChk" checked> Labels</label>',
-    '<label class="chk" style="margin-left:auto"><input type="checkbox" id="lblChk" checked> Labels</label>\n      <label class="chk"><input type="checkbox" id="refChk" checked> Refineries</label>')
+rep('<label class="chk"><input type="checkbox" id="lblChk" checked> Labels</label>',
+    '<label class="chk"><input type="checkbox" id="lblChk" checked> Labels</label>\n      <label class="chk"><input type="checkbox" id="refChk" checked> Refineries</label>')
 # 3. JS
 js = r'''
 /* ---------- refineries (EIA Table 3 capacity, Jan. 1 snapshots; EPA FRS locations) ---------- */
@@ -62,6 +63,8 @@ function refTipAt(x,y,r){
   if(l+w>innerWidth-8) l=x-w-16; if(t+h>innerHeight-8) t=y-h-16;
   tip.style.left=Math.max(8,l)+"px";tip.style.top=Math.max(8,t)+"px";
 }
+/* labels that would sit on ZIP numbers are moved toward open water (offset in screen pixels) and tied to the marker with a line */
+const REFOFF={chevron_richmond:[-78,34],p66_rodeo:[-46,-40],valero_benicia:[34,-26]};
 function renderRefs(){
   gF.innerHTML=""; if(!showRefs) return;
   const vb=curVB, fs=(S.view==="rich"?11:9)/curScale;
@@ -75,10 +78,18 @@ function renderRefs(){
     c.setAttribute("aria-label",`Refinery: ${r.name}. ${r.y2022?refRow(r.y2022)+" on Jan. 1, 2022":"Not listed by EIA after Jan. 1, "+r.last}.`);
     c.addEventListener("mousemove",e=>refTipAt(e.clientX,e.clientY,r));c.addEventListener("mouseleave",hideTip);
     c.addEventListener("focus",()=>{const b=c.getBoundingClientRect();refTipAt(b.left+b.width/2,b.top+b.height/2,r);});c.addEventListener("blur",hideTip);
+    const off=(r.id==="chevron_richmond"&&S.tab==="county")?[14,58]:REFOFF[r.id];
+    if(S.labels&&off){
+      const ln=document.createElementNS(NS,"line");ln.setAttribute("x1",x.toFixed(2));ln.setAttribute("y1",y.toFixed(2));
+      ln.setAttribute("x2",(x+off[0]/curScale).toFixed(2));ln.setAttribute("y2",(y+off[1]/curScale).toFixed(2));ln.setAttribute("class","refld");gF.appendChild(ln);
+    }
     gF.appendChild(c);
     if(S.labels){
-      const t=document.createElementNS(NS,"text");t.setAttribute("x",(x+r.side*(rad+3/curScale)).toFixed(2));t.setAttribute("y",y.toFixed(2));
-      t.setAttribute("class","reflbl");t.setAttribute("style",`font-size:${fs*0.95}px;text-anchor:${r.side>0?"start":"end"}`);t.textContent=r.short+(gone?" (closed)":"");gF.appendChild(t);
+      const t=document.createElementNS(NS,"text");
+      if(off){ t.setAttribute("x",(x+off[0]/curScale+(off[0]<0?-3:3)/curScale).toFixed(2));t.setAttribute("y",(y+off[1]/curScale).toFixed(2)); }
+      else { t.setAttribute("x",(x+r.side*(rad+3/curScale)).toFixed(2));t.setAttribute("y",y.toFixed(2)); }
+      const anc=off?(off[0]<0?"end":"start"):(r.side>0?"start":"end");
+      t.setAttribute("class","reflbl");t.setAttribute("style",`font-size:${fs*0.95}px;text-anchor:${anc}`);t.textContent=r.short+(gone?" (closed)":"");gF.appendChild(t);
     }
   });
 }
@@ -115,5 +126,5 @@ rep('''      <h3>Asthma rates</h3>''', '''      <h3>Other refineries on the map<
 rep('    <li>Contra Costa County Assessor, 2026 secured roll (free version)', '    <li>U.S. Energy Information Administration, Refinery Capacity Report, Table 3 (Jan. 1 snapshots, 2013 and 2022 shown); U.S. EPA, Facility Registry Service and ECHO facility points; U.S. Census Bureau Geocoder (location cross-check).</li>\n    <li>Contra Costa County Assessor, 2026 secured roll (free version)')
 dj = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
 assert t.count('/*DATA*/null') == 1
-open(B + "/index_refineries.html", "w", encoding="utf-8").write(t.replace('/*DATA*/null', dj))
+open(B + "/index_refineries_v2.html", "w", encoding="utf-8").write(t.replace('/*DATA*/null', dj))
 print("ok", len(t) + len(dj))

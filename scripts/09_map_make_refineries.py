@@ -1,7 +1,7 @@
 """Add the five Bay Area refineries from the earlier refinery project to the countywide detailed map.
-Inputs : output/map_build_countywide/page_template_countywide_v2.html, output/map_build_countywide/data.json,
+Inputs : output/map_build_countywide/page_template_countywide_v3.html, output/map_build_countywide/data.json,
          raw/Original Asthma Refinery Map Project/asthma-refinery-map/refineries.json (EIA Table 3 capacity by Jan. 1 year, EPA FRS locations)
-Output : output/map_build_countywide/index_refineries_v2.html
+Output : output/map_build_countywide/index_refineries_v3.html
 Run    : python3 -I scripts/09_map_make_refineries.py   (from the project folder)"""
 import json, os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,7 +21,7 @@ for x in src:
                  "last": max((int(k) for k, v in y.items() if v and v.get("cap")), default=None)})
 assert len(refs) == 5
 data = json.load(open(B + "/data.json")); data["refineries"] = refs
-t = open(B + "/page_template_countywide_v2.html", encoding="utf-8").read()
+t = open(B + "/page_template_countywide_v3.html", encoding="utf-8").read()
 def rep(old, new):
     global t
     assert t.count(old) == 1, (t.count(old), old[:70]); t = t.replace(old, new)
@@ -111,8 +111,8 @@ rep(INIT, js + INIT)
 # render markers whenever labels re-render (labels are redrawn on every fit/zoom/tab change)
 rep('  // map tags\n  const site=D.geo_site.features[0].geometry; const sc=centroidOf(site);\n}', '  // map tags\n  const site=D.geo_site.features[0].geometry; const sc=centroidOf(site);\n  if(typeof renderRefs==="function") renderRefs();\n}')
 # legend
-rep('<span class="sw"><i class="sitekey"></i>Refinery parcels used for the ring</span></div>`;',
-    '<span class="sw"><i class="sitekey"></i>Refinery parcels used for the ring</span></div>`;\n  if(showRefs) h+=`<div class="swatches" style="margin-top:2px"><span class="sw"><i class="refkey"></i>Refinery listed by EIA (circle area grows with capacity)</span><span class="sw"><i class="refgone"></i>Not listed after 2020</span></div>`;')
+rep('<span class="sw"><i class="sitekey"></i>Refinery parcels</span></div>`;',
+    '<span class="sw"><i class="sitekey"></i>Refinery parcels</span></div>`;\n  if(showRefs) h+=`<div class="swatches" style="margin-top:2px"><span class="sw"><i class="refkey"></i>Refinery listed by EIA (circle area grows with capacity)</span><span class="sw"><i class="refgone"></i>Not listed after 2020</span></div>`;')
 # notes
 rep('''      <h3>Asthma rates</h3>''', '''      <h3>Other refineries on the map</h3>
       <ul>
@@ -126,5 +126,5 @@ rep('''      <h3>Asthma rates</h3>''', '''      <h3>Other refineries on the map<
 rep('    <li>Contra Costa County Assessor, 2026 secured roll (free version)', '    <li>U.S. Energy Information Administration, Refinery Capacity Report, Table 3 (Jan. 1 snapshots, 2013 and 2022 shown); U.S. EPA, Facility Registry Service and ECHO facility points; U.S. Census Bureau Geocoder (location cross-check).</li>\n    <li>Contra Costa County Assessor, 2026 secured roll (free version)')
 dj = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
 assert t.count('/*DATA*/null') == 1
-open(B + "/index_refineries_v2.html", "w", encoding="utf-8").write(t.replace('/*DATA*/null', dj))
+open(B + "/index_refineries_v3.html", "w", encoding="utf-8").write(t.replace('/*DATA*/null', dj))
 print("ok", len(t) + len(dj))

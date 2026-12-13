@@ -77,6 +77,8 @@ path.water{fill:var(--water);stroke:var(--water);stroke-width:.6px;vector-effect
 .sw i.nodata{background:repeating-linear-gradient(135deg,#e6eaee 0 3px,#8fa0ad 3px 4.5px)}
 .sw i.ringkey{border:0;border-top:2.5px dashed #cf112c;height:0;width:26px}
 .sw i.sitekey{background:#cf112c}
+.site.other{fill:#6a2c91}
+.sw i.otherkey{background:#6a2c91}
 .panel{padding:18px 20px 20px}
 .panel h2{font:700 24px/1.15 var(--serif);margin:0 0 4px}
 .panel h3{font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:20px 0 8px;padding-top:12px;border-top:1px solid var(--rule)}
@@ -262,8 +264,42 @@ svg#map.ringtab path.ring{stroke-width:3.4px}
   #topbar .tools{padding-bottom:7px;gap:6px}
   #topbar .tools button{padding:5px 9px}
 }
+
+/* second-round layout */
+#left .panel{position:static;width:auto;right:auto;top:auto;padding:14px 16px 16px;overflow:auto;max-height:var(--pmax,60vh)}
+#left .panel[hidden]{display:none}
+.bbar{left:14px;right:calc(var(--lgw,380px) + 28px);bottom:14px;padding:9px 14px 8px;display:grid;gap:5px}
+.bbrow{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end}
+.bbar .groups{display:flex;flex-wrap:wrap;gap:6px 20px}
+.bbar legend{margin:0 0 4px;font-size:10px}
+.bbar .togs{display:flex;gap:14px;margin-left:auto;align-self:center}
+.bbar .togs[hidden]{display:none}
+.bbar .layerdesc{font-size:12px;line-height:1.35;margin:0}
+.hintline{font-size:11.5px;color:var(--ink3);margin:0}
+.legend{left:auto;right:14px;bottom:14px;width:var(--lgw,380px);max-width:none;min-width:0;padding:10px 14px 9px}
+.legend .swatches{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px}
+.legend .swatches .sw{white-space:nowrap}
+.legbar{display:flex;height:14px;border:1px solid rgba(0,0,0,.35);margin:2px 0 0}
+.legbar i{flex:1}
+.legends{display:flex;justify-content:space-between;margin:0 0 2px}
+.legends span{display:grid;line-height:1.2}
+.legends span:last-child{text-align:right}
+.legends b{font-size:15px;font-variant-numeric:tabular-nums}
+.legends small{font-size:11.5px;color:var(--ink3)}
+.zcmp{font-size:12.5px;margin:4px 0 6px}
+.zcmp th,.zcmp td{padding:6px 4px}
+.zcmp thead th{font-size:11px}
+.zcmp tr.active td{background:rgba(207,17,44,.09)}
+.zcmp td .moe{display:block;font-size:11px}
+@media (min-width:821px){#left{max-height:calc(100vh - var(--bar,62px) - var(--bb,110px) - 40px)}}
+@media (max-width:820px){
+  .bbar{left:0;right:0;bottom:0;border-radius:12px 12px 0 0;max-height:34vh;overflow:auto}
+  #left{bottom:calc(var(--bb,110px) + 4px);top:auto;max-height:34vh}
+  .legend{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-width:none}
+}
 .refm{fill:#17212b;fill-opacity:.88;stroke:#fff;stroke-width:1.6px;vector-effect:non-scaling-stroke;cursor:pointer}
 .refm.gone{fill:#fff;fill-opacity:.75;stroke:#17212b;stroke-width:1.6px;stroke-dasharray:3 2}
+.reflbl.hov{pointer-events:auto;cursor:help}
 .refld{stroke:#17212b;stroke-width:1.2px;vector-effect:non-scaling-stroke;pointer-events:none}
 .refm:focus{outline:none;stroke:#0b5fff;stroke-width:3px}
 .reflbl{font:700 var(--lfs,5px)/1 var(--sans);fill:#17212b;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-opacity:.9;stroke-linejoin:round;pointer-events:none}
@@ -288,28 +324,17 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
   <div class="tip" id="tip" role="presentation"></div>
 </div>
 
-<aside id="left" class="float" aria-label="Map controls">
+<aside id="left" class="float" aria-label="About the map and ZIP area details">
   <section class="card titlecard">
     <p class="kicker">J221 Data Visualization · Final project</p>
     <h1>Child asthma ED visit rates, income, housing and ownership by ZIP area, Contra Costa County</h1>
-    <p class="deck">Compares who lives in, and who owns homes within, 3 miles of the Chevron Richmond refinery with child asthma ED visit rates. These are patterns by area, not causes, and say nothing about any one household.</p>
-    <p class="byline"><b>By Xavier Zamora</b> · Dec. 9, 2026 · Aggregated by ZIP area. No individual owners are identified.</p>
+    <p class="deck">Compare residents who rent vs own their home within 3 miles from the Chevron Richmond refinery with child asthma ED visit rates.</p>
+    <p class="byline"><b>By Xavier Zamora</b> · Dec. 9, 2026</p>
   </section>
-  <section class="card controls" aria-label="Choose what the map shows">
-    <p class="tabkick" id="tabKick"></p>
-    <h2 class="tabtitle" id="tabTitle"></h2>
-    <p class="tabnote" id="tabNote"></p>
-        <div class="zrow">
-      <label class="chk"><input type="checkbox" id="lblChk" checked> Labels</label>
-      <label class="chk"><input type="checkbox" id="refChk" checked> Refineries</label>
-    </div>
-    <div class="groups" id="layerGroups" role="group" aria-label="Choose what the map shows"></div>
-    <fieldset id="periodBox" hidden>
-      <legend>Asthma period</legend>
-      <div class="pills" id="periodPills" role="radiogroup" aria-label="Asthma period"></div>
-    </fieldset>
-    <p class="layerdesc" id="layerDesc" aria-live="polite"></p>
-  </section>
+  <aside id="panelCard" class="card panel" hidden aria-label="Details">
+    <div class="phead"><button class="btn" type="button" id="closeP">Close</button></div>
+    <div id="panel" aria-live="polite"></div>
+  </aside>
 </aside>
 
 <div class="topbar float" id="topbar">
@@ -327,10 +352,17 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
 
 <section id="legend" class="card float legend" aria-label="Legend"></section>
 
-<aside id="panelCard" class="card float panel" hidden aria-label="Details">
-  <div class="phead"><button class="btn" type="button" id="closeP">Close</button></div>
-  <div id="panel" aria-live="polite"></div>
-</aside>
+<section id="bottombar" class="card float bbar" aria-label="Choose what the map shows">
+  <div class="bbrow">
+    <div class="groups" id="layerGroups" role="group" aria-label="Choose what the map shows"></div>
+    <fieldset id="periodBox" hidden>
+      <legend>Asthma period</legend>
+      <div class="pills" id="periodPills" role="radiogroup" aria-label="Asthma period"></div>
+    </fieldset>
+  </div>
+  <p class="layerdesc" id="layerDesc" aria-live="polite"></p>
+  <p class="hintline">Double-click empty map to recenter.</p>
+</section>
 
 <dialog id="dTable" aria-labelledby="dTableH">
   <div class="dhead"><h2 id="dTableH">All ZIP areas in one table</h2><button class="btn" type="button" data-close>Close</button></div>
@@ -351,6 +383,7 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
       <ul>
         <li>The ring is a straight-line distance of 3 miles drawn around 16 Chevron-owned parcels in Richmond with the county's heavy-industrial land-use code (use code 54). A parcel counts as "inside" if its center point is inside the ring.</li>
         <li>The Chevron parcels were identified from the county Assessor's GIS layer by a shared mailing address (a Houston P.O. box) in Assessor parcel book 561. The county data have no owner-name field, so ownership of those parcels is inferred, not confirmed by an official ownership record.</li>
+        <li>Purple areas near Rodeo and Martinez are heavy-industrial parcels (use code 54) that the 2026 secured roll lists under Phillips 66 or related names, Martinez Refining Co. and Tesoro. They are shown for location only and are not part of the ring or any comparison. A colored parcel does not mean the site refines crude oil today. Valero Benicia parcels are not shown.</li>
         <li>Chevron parcels in Assessor parcel books 405 and 408 have not been reviewed or included, so the boundary may understate the refinery's footprint.</li>
       </ul>
       <h3>How ownership is classified</h3>
@@ -462,6 +495,8 @@ const LAYERS = [
   get:z=>z.parcel?z.parcel.pct_in_ring:null,
   desc:"<b>Share of a ZIP area's residential parcels whose center point is inside the 3-mile ring.</b> This shows which ZIP areas are mostly inside the ring. ZIP areas with at least 200 residential parcels only."}
 ];
+const SHORT={asthma:"Asthma ER visits",income:"Income",poverty:"Poverty",renter:"Renters",pre1960:"Built before 1960",uninsured:"Uninsured",nonocc:"May not be owner-occupied",ho:"Homeowner tax break",inring:"Parcels in ring"};
+LAYERS.forEach(l=>{l.short=SHORT[l.id];});
 const L = Object.fromEntries(LAYERS.map(l=>[l.id,l]));
 
 /* ---------- classes (quantiles) ---------- */
@@ -495,7 +530,7 @@ function colorFor(l,v){ return v==null?"url(#hatch)":classesFor(l).pal[classOf(l
 /* ---------- state ---------- */
 const S={layer:"renter",period:"2013-2015",view:"rich",sel:null,labels:true,cmp:true,tab:"ring"};
 const TABS={
-  ring:{kick:"Map 1 of 3",title:"Inside vs. outside the ring",color:"#6a4fb0",view:"rich",layers:["income","poverty","renter","pre1960","uninsured","nonocc","ho"],note:"Pick a measure to compare the area inside the 3-mile ring with the area outside it. The comparison table shows both groups. Click a ZIP area to see its own numbers; Close returns to the comparison. Scroll over the map to slide it east or west; double-click empty map to recenter."},
+  ring:{kick:"Map 1 of 3",title:"Inside vs. outside the ring",color:"#6a4fb0",view:"rich",layers:["income","poverty","renter","pre1960","uninsured","nonocc"],note:"Pick a measure to compare the area inside the 3-mile ring with the area outside it. The comparison table shows both groups. Click a ZIP area to see its own numbers; Close returns to the comparison. Scroll over the map to slide it east or west; double-click empty map to recenter."},
   rich:{kick:"Map 2 of 3",title:"Richmond area",color:"#cf112c",view:"rich",layers:null,note:"Zoomed in on the 3-mile ring around the refinery. Click a ZIP area for its full profile. Scroll over the map to slide it east or west; double-click empty map to recenter."},
   county:{kick:"Map 3 of 3",title:"Contra Costa County",color:"#2b7a96",view:"county",layers:null,note:"All of Contra Costa County. ZIP areas with no data for the chosen layer are hatched."}
 };
@@ -505,7 +540,8 @@ const $=id=>document.getElementById(id);
 /* ---------- controls ---------- */
 function buildLayerPills(){
   const allowed=TABS[S.tab].layers, groups={};
-  LAYERS.filter(l=>!allowed||allowed.includes(l.id)).forEach(l=>{(groups[l.grp]=groups[l.grp]||[]).push(l);});
+  const ORD=["asthma","nonocc","renter","income","poverty","pre1960","uninsured"];
+  LAYERS.filter(l=>ORD.includes(l.id)&&(!allowed||allowed.includes(l.id))).sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id)).forEach(l=>{const g=l.id==="asthma"?"Health":"Who Lives Here";(groups[g]=groups[g]||[]).push(l);});
   const host=$("layerGroups"); host.innerHTML="";
   Object.entries(groups).forEach(([g,ls])=>{
     const fs=document.createElement("fieldset");
@@ -513,7 +549,7 @@ function buildLayerPills(){
     const box=fs.querySelector(".pills");
     ls.forEach(l=>{
       const lab=document.createElement("label");lab.className="pill";
-      lab.innerHTML=`<input type="radio" name="layer" value="${l.id}" ${l.id===S.layer?"checked":""}><span>${l.label}</span>`;
+      lab.innerHTML=`<input type="radio" name="layer" value="${l.id}" ${l.id===S.layer?"checked":""}><span>${l.short}</span>`;
       box.appendChild(lab);
     });
     host.appendChild(fs);
@@ -530,7 +566,6 @@ function syncPeriod(){ document.querySelectorAll('input[name=period]').forEach(r
     pb.appendChild(l);
   });
   pb.addEventListener("change",e=>{ if(e.target.name==="period"){S.period=e.target.value;renderAll();} });
-  $("lblChk").addEventListener("change",e=>{S.labels=e.target.checked;renderLabels();});
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!document.querySelector("dialog[open]")){ select(null);} });
 })();
 
@@ -599,6 +634,7 @@ D.geo_zcta.features.forEach(f=>{cent[f.properties.GEOID]=centroidOf(f.geometry);
   const rd=geomD(D.geo_ring.features[0].geometry), sd=geomD(D.geo_site.features[0].geometry);
   const mk=(c,d)=>{const p=document.createElementNS(NS,"path");p.setAttribute("d",d);p.setAttribute("class",c);p.setAttribute("fill-rule","evenodd");gR.appendChild(p);};
   mk("ringhalo",rd);mk("ring",rd);mk("site",sd);
+  [[[[-122.245272,38.044993],[-122.25046,38.047977],[-122.250862,38.048137],[-122.252382,38.048997],[-122.253075,38.049269],[-122.254036,38.049476],[-122.257365,38.0472],[-122.257522,38.046744],[-122.257636,38.045929],[-122.257784,38.045588],[-122.257132,38.045234],[-122.254926,38.043696],[-122.255241,38.043285],[-122.255932,38.042899],[-122.257721,38.042734],[-122.258671,38.042136],[-122.260251,38.04264],[-122.260906,38.041864],[-122.251532,38.036652],[-122.249427,38.039475],[-122.249739,38.039949],[-122.248673,38.040449],[-122.245272,38.044993]]],[[[-122.254463,38.049561],[-122.254978,38.049661],[-122.25528,38.049665],[-122.255675,38.049579],[-122.256033,38.049395],[-122.256453,38.048962],[-122.257073,38.047773],[-122.254463,38.049561]]],[[[-122.258887,38.044601],[-122.258379,38.045229],[-122.258116,38.045655],[-122.257979,38.046005],[-122.257751,38.046937],[-122.26006,38.045359],[-122.259068,38.044388],[-122.258887,38.044601]]],[[[-122.256398,38.050449],[-122.257131,38.050944],[-122.258767,38.050881],[-122.259214,38.050825],[-122.259788,38.050652],[-122.26032,38.050374],[-122.26068,38.050103],[-122.260997,38.049783],[-122.261266,38.049422],[-122.261481,38.049026],[-122.26154,38.048888],[-122.261825,38.047086],[-122.260282,38.045576],[-122.257537,38.047456],[-122.256695,38.049069],[-122.256342,38.049479],[-122.256076,38.049664],[-122.255779,38.049797],[-122.255462,38.049871],[-122.255138,38.049885],[-122.256398,38.050449]]],[[[-122.258615,38.051715],[-122.259231,38.051843],[-122.25975,38.05187],[-122.260966,38.051528],[-122.261939,38.051611],[-122.26211,38.051435],[-122.261782,38.049977],[-122.262,38.048668],[-122.262828,38.048046],[-122.262136,38.047385],[-122.261893,38.048905],[-122.261706,38.049321],[-122.261466,38.049709],[-122.261178,38.050063],[-122.260845,38.050375],[-122.260474,38.05064],[-122.259932,38.050915],[-122.25935,38.05109],[-122.258898,38.051153],[-122.257496,38.051204],[-122.257499,38.051791],[-122.257954,38.051655],[-122.258615,38.051715]]],[[[-122.251532,38.036652],[-122.260906,38.041864],[-122.261554,38.041096],[-122.261914,38.040868],[-122.260869,38.040835],[-122.25571,38.037968],[-122.255792,38.035142],[-122.254231,38.033989],[-122.252486,38.035359],[-122.251532,38.036652]]],[[[-122.073614,38.032902],[-122.073668,38.033022],[-122.073977,38.032939],[-122.073905,38.032751],[-122.073816,38.032772],[-122.073841,38.032838],[-122.073614,38.032902]]],[[[-122.074495,38.031954],[-122.074884,38.032132],[-122.075412,38.032223],[-122.075436,38.03228],[-122.076607,38.031952],[-122.076726,38.032215],[-122.078937,38.03159],[-122.077738,38.030927],[-122.074316,38.029217],[-122.072196,38.028094],[-122.07051,38.026951],[-122.069853,38.026153],[-122.069777,38.025598],[-122.069684,38.022753],[-122.069545,38.021569],[-122.069344,38.020394],[-122.069132,38.019871],[-122.068851,38.018807],[-122.067687,38.018333],[-122.066767,38.019127],[-122.064989,38.020359],[-122.065967,38.021921],[-122.066168,38.021842],[-122.065803,38.021256],[-122.065812,38.021208],[-122.067923,38.02037],[-122.068055,38.02036],[-122.068166,38.020431],[-122.068268,38.020596],[-122.068156,38.021426],[-122.066152,38.022214],[-122.068731,38.02629],[-122.069472,38.027281],[-122.069805,38.027649],[-122.073905,38.031482],[-122.074495,38.031954]]],[[[-122.062459,38.022096],[-122.066573,38.028651],[-122.071751,38.033455],[-122.072053,38.03333],[-122.072406,38.033078],[-122.072621,38.032833],[-122.072784,38.03255],[-122.072924,38.032027],[-122.072888,38.031486],[-122.07268,38.030986],[-122.072553,38.030809],[-122.06942,38.027895],[-122.068744,38.027114],[-122.068152,38.026267],[-122.064606,38.020621],[-122.062459,38.022096]]],[[[-122.073028,38.03127],[-122.073107,38.031591],[-122.073127,38.031922],[-122.073086,38.03225],[-122.072986,38.032566],[-122.072767,38.032949],[-122.072545,38.033195],[-122.072283,38.033397],[-122.071988,38.033548],[-122.074752,38.032763],[-122.074652,38.032503],[-122.074705,38.032484],[-122.074245,38.032286],[-122.073527,38.031728],[-122.073028,38.03127]],[[-122.073977,38.032939],[-122.073668,38.033022],[-122.073614,38.032902],[-122.073841,38.032838],[-122.073816,38.032772],[-122.073905,38.032751],[-122.073977,38.032939]]],[[[-122.078267,38.032274],[-122.06953,38.034732],[-122.080256,38.041463],[-122.081239,38.040968],[-122.081643,38.040197],[-122.082009,38.040548],[-122.083983,38.044976],[-122.087648,38.04421],[-122.078267,38.032274]]],[[[-122.262687,38.043927],[-122.262195,38.047013],[-122.26307,38.047858],[-122.266074,38.045527],[-122.263687,38.043243],[-122.262687,38.043927]]],[[[-122.262909,38.042538],[-122.262753,38.043518],[-122.263465,38.043031],[-122.262909,38.042538]]],[[[-122.259273,38.044144],[-122.260326,38.045177],[-122.262344,38.043797],[-122.262599,38.042195],[-122.26173,38.041363],[-122.261176,38.041938],[-122.259273,38.044144]]],[[[-122.260547,38.045394],[-122.261885,38.046705],[-122.26228,38.044207],[-122.260547,38.045394]]],[[[-122.02932,38.023304],[-122.032079,38.028979],[-122.033661,38.021633],[-122.028851,38.022362],[-122.02932,38.023304]]],[[[-122.03273,38.02799],[-122.035329,38.029825],[-122.045881,38.027694],[-122.051387,38.027721],[-122.05345,38.02795],[-122.053642,38.027818],[-122.051421,38.027562],[-122.045829,38.027535],[-122.044625,38.022399],[-122.043089,38.022624],[-122.042717,38.021288],[-122.033896,38.022566],[-122.03273,38.02799]]],[[[-122.032383,38.029604],[-122.032746,38.030357],[-122.035128,38.029868],[-122.032695,38.028155],[-122.032383,38.029604]]],[[[-122.039138,38.02906],[-122.035329,38.029825],[-122.035635,38.030039],[-122.046519,38.032733],[-122.05345,38.02795],[-122.051387,38.027721],[-122.045881,38.027694],[-122.039138,38.02906]]],[[[-122.035013,38.029892],[-122.035243,38.029948],[-122.035128,38.029868],[-122.035013,38.029892]]],[[[-122.048335,38.032967],[-122.052286,38.035995],[-122.052371,38.035779],[-122.053197,38.03489],[-122.053867,38.03471],[-122.054241,38.03442],[-122.055006,38.034109],[-122.055204,38.033907],[-122.055323,38.03361],[-122.055287,38.03329],[-122.055116,38.032944],[-122.054607,38.032663],[-122.054035,38.03262],[-122.053291,38.032316],[-122.052957,38.031897],[-122.051608,38.032818],[-122.049578,38.030988],[-122.046849,38.032871],[-122.048335,38.032967]]],[[[-122.051421,38.027562],[-122.053642,38.027818],[-122.052812,38.027069],[-122.054791,38.025703],[-122.052639,38.023751],[-122.046318,38.027387],[-122.046353,38.027538],[-122.051421,38.027562]]],[[[-122.044625,38.022399],[-122.045815,38.027478],[-122.046318,38.027387],[-122.052587,38.023781],[-122.05254,38.023737],[-122.052588,38.023705],[-122.050827,38.022108],[-122.055278,38.019042],[-122.058836,38.017643],[-122.055905,38.012969],[-122.046788,38.014289],[-122.048237,38.020495],[-122.04431,38.021062],[-122.044625,38.022399]]],[[[-122.05254,38.023737],[-122.052587,38.023781],[-122.052639,38.023751],[-122.052588,38.023705],[-122.05254,38.023737]]],[[[-122.055381,38.023874],[-122.056263,38.02468],[-122.057405,38.023893],[-122.058258,38.023945],[-122.058239,38.024645],[-122.059901,38.023498],[-122.06,38.023319],[-122.056348,38.020016],[-122.056467,38.019015],[-122.059079,38.017989],[-122.058857,38.017635],[-122.055278,38.019042],[-122.053186,38.020483],[-122.053572,38.020834],[-122.053044,38.021201],[-122.055723,38.02364],[-122.055381,38.023874]]],[[[-122.056271,38.024738],[-122.057063,38.025457],[-122.058239,38.024645],[-122.057901,38.024339],[-122.057489,38.024622],[-122.057036,38.024209],[-122.056271,38.024738]]],[[[-122.055817,38.026018],[-122.055742,38.026368],[-122.057063,38.025457],[-122.056271,38.024738],[-122.057036,38.024209],[-122.057489,38.024622],[-122.057901,38.024339],[-122.058239,38.024645],[-122.058258,38.023945],[-122.057405,38.023893],[-122.055775,38.025015],[-122.055837,38.025274],[-122.055817,38.026018]]],[[[-122.06,38.023319],[-122.059901,38.023498],[-122.061193,38.022606],[-122.060057,38.021566],[-122.060941,38.020957],[-122.059079,38.017989],[-122.056467,38.019015],[-122.056348,38.020016],[-122.06,38.023319]]],[[[-122.065967,38.021921],[-122.066152,38.022214],[-122.068156,38.021426],[-122.068268,38.020596],[-122.068166,38.020431],[-122.068055,38.02036],[-122.067923,38.02037],[-122.065812,38.021208],[-122.065803,38.021256],[-122.066168,38.021842],[-122.065967,38.021921]]],[[[-122.060941,38.020957],[-122.061488,38.020581],[-122.060792,38.01949],[-122.062503,38.018813],[-122.062551,38.01889],[-122.063177,38.018646],[-122.063223,38.01872],[-122.062597,38.018966],[-122.062972,38.019558],[-122.063648,38.019093],[-122.056469,38.007662],[-122.052492,38.007491],[-122.060941,38.020957]]],[[[-122.059631,38.011798],[-122.064828,38.020103],[-122.066755,38.018747],[-122.057613,38.004284],[-122.055123,38.004658],[-122.055764,38.005678],[-122.056428,38.005387],[-122.056734,38.005837],[-122.056526,38.005931],[-122.056638,38.006123],[-122.056163,38.006309],[-122.059631,38.011798]],[[-122.057164,38.006328],[-122.05731,38.006445],[-122.058745,38.008648],[-122.058093,38.008929],[-122.056657,38.006662],[-122.056655,38.006497],[-122.056769,38.00636],[-122.05696,38.006296],[-122.057164,38.006328]]],[[[-122.05409,38.010071],[-122.055905,38.012969],[-122.05593,38.012965],[-122.05409,38.010071]]],[[[-122.055905,38.012969],[-122.058836,38.017643],[-122.058857,38.017635],[-122.055905,38.012969]]],[[[-122.046094,38.011318],[-122.046788,38.014289],[-122.055905,38.012969],[-122.05409,38.010071],[-122.046084,38.011234],[-122.046094,38.011318]]],[[[-122.046057,38.011171],[-122.046075,38.011236],[-122.054113,38.010068],[-122.051039,38.005184],[-122.048154,38.005617],[-122.048386,38.006233],[-122.046483,38.007001],[-122.04542,38.008509],[-122.046057,38.011171]]],[[[-122.052492,38.007491],[-122.056469,38.007662],[-122.05458,38.004654],[-122.051039,38.005184],[-122.052492,38.007491]]],[[[-122.047814,38.004689],[-122.048154,38.005617],[-122.05458,38.004654],[-122.053262,38.002549],[-122.050341,38.003374],[-122.049522,38.003386],[-122.048445,38.003129],[-122.048041,38.003081],[-122.047814,38.004689]]],[[[-122.078654,38.032238],[-122.078267,38.032274],[-122.087648,38.04421],[-122.091006,38.043516],[-122.090383,38.04223],[-122.089647,38.041153],[-122.086034,38.03659],[-122.084662,38.035152],[-122.083656,38.034288],[-122.082859,38.033694],[-122.081743,38.032978],[-122.080871,38.0325],[-122.079928,38.032049],[-122.079472,38.032174],[-122.079241,38.032057],[-122.078654,38.032238]]],[[[-122.069169,38.034626],[-122.069512,38.034839],[-122.069639,38.034803],[-122.06953,38.034732],[-122.078126,38.032287],[-122.078654,38.032238],[-122.079241,38.032057],[-122.079357,38.032116],[-122.079215,38.031802],[-122.07577,38.032774],[-122.075617,38.032702],[-122.075412,38.032223],[-122.074987,38.032162],[-122.074588,38.032007],[-122.073905,38.031482],[-122.069805,38.027649],[-122.069472,38.027281],[-122.068731,38.02629],[-122.054532,38.003718],[-122.053958,38.00253],[-122.053593,38.002495],[-122.06882,38.026702],[-122.069686,38.027726],[-122.073833,38.031592],[-122.074497,38.03212],[-122.074857,38.032263],[-122.075145,38.0323],[-122.075363,38.032433],[-122.075483,38.032703],[-122.075452,38.032863],[-122.069169,38.034626]]],[[[-122.055119,38.038183],[-122.055201,38.038248],[-122.070557,38.033948],[-122.071751,38.033455],[-122.066573,38.028651],[-122.062459,38.022096],[-122.052145,38.029216],[-122.054157,38.031052],[-122.052957,38.031897],[-122.053291,38.032316],[-122.054035,38.03262],[-122.054607,38.032663],[-122.055116,38.032944],[-122.055287,38.03329],[-122.055323,38.03361],[-122.055204,38.033907],[-122.055006,38.034109],[-122.054241,38.03442],[-122.053867,38.03471],[-122.053197,38.03489],[-122.052371,38.035779],[-122.052286,38.035995],[-122.053452,38.036888],[-122.055464,38.036579],[-122.05576,38.036659],[-122.055972,38.036881],[-122.056074,38.037152],[-122.055993,38.037425],[-122.055836,38.037621],[-122.055268,38.037953],[-122.054891,38.038001],[-122.055119,38.038183]]],[[[-122.080103,38.041533],[-122.081881,38.045541],[-122.082045,38.045497],[-122.080256,38.041463],[-122.069909,38.034981],[-122.069704,38.035038],[-122.080103,38.041533]]],[[[-122.053262,38.002549],[-122.05458,38.004654],[-122.054934,38.0046],[-122.05362,38.002507],[-122.053262,38.002549]]],[[[-122.057613,38.004284],[-122.066755,38.018747],[-122.067563,38.018021],[-122.067275,38.017385],[-122.068327,38.016093],[-122.068006,38.015143],[-122.067365,38.013599],[-122.067017,38.012899],[-122.066379,38.01207],[-122.064655,38.010094],[-122.063023,38.008472],[-122.06251,38.00777],[-122.062335,38.007253],[-122.06206,38.006867],[-122.060658,38.005571],[-122.059964,38.004785],[-122.059624,38.004254],[-122.058617,38.004109],[-122.057613,38.004284]]],[[[-122.239572,38.039299],[-122.242739,38.040958],[-122.242846,38.040235],[-122.245377,38.039612],[-122.246781,38.03864],[-122.247241,38.037685],[-122.251581,38.033124],[-122.252256,38.032631],[-122.252617,38.031986],[-122.253481,38.031637],[-122.254425,38.03062],[-122.252527,38.028556],[-122.251772,38.027634],[-122.241186,38.026097],[-122.241024,38.026129],[-122.240656,38.026858],[-122.239516,38.026692],[-122.239673,38.026017],[-122.240663,38.026161],[-122.240664,38.026021],[-122.234175,38.025074],[-122.234174,38.03633],[-122.235849,38.037217],[-122.236214,38.037096],[-122.236818,38.038572],[-122.238526,38.038663],[-122.239572,38.039299]]],[[[-122.242789,38.043565],[-122.245173,38.044936],[-122.248584,38.040379],[-122.249578,38.039912],[-122.249288,38.039472],[-122.250821,38.037422],[-122.248034,38.038945],[-122.245363,38.041177],[-122.245126,38.041606],[-122.244508,38.041863],[-122.242772,38.043255],[-122.242789,38.043565]]],[[[-122.101813,38.018632],[-122.103978,38.018709],[-122.104559,38.016839],[-122.104697,38.016762],[-122.110466,38.016797],[-122.110475,38.016209],[-122.11057,38.016209],[-122.110569,38.014389],[-122.110024,38.014571],[-122.109919,38.013018],[-122.107303,38.013091],[-122.107238,38.014105],[-122.105332,38.014295],[-122.102387,38.015144],[-122.102552,38.01672],[-122.101813,38.018632]]],[[[-122.109773,38.024169],[-122.110381,38.024262],[-122.112055,38.023987],[-122.111943,38.021651],[-122.111613,38.021911],[-122.111306,38.023609],[-122.11058,38.023989],[-122.110182,38.023997],[-122.109881,38.023892],[-122.109627,38.023698],[-122.10929,38.023229],[-122.109331,38.023009],[-122.109555,38.022613],[-122.109583,38.022334],[-122.109378,38.020503],[-122.109224,38.020158],[-122.108961,38.020022],[-122.107997,38.02008],[-122.107833,38.020164],[-122.10759,38.020009],[-122.106468,38.020186],[-122.105679,38.020096],[-122.105684,38.021294],[-122.104794,38.021134],[-122.104099,38.021709],[-122.109393,38.023844],[-122.109773,38.024169]]],[[[-122.118009,38.021158],[-122.130434,38.020174],[-122.129492,38.01891],[-122.129199,38.019041],[-122.128838,38.018578],[-122.12914,38.018437],[-122.127688,38.016484],[-122.127425,38.016341],[-122.12563,38.015825],[-122.125412,38.015599],[-122.124637,38.015547],[-122.119556,38.014076],[-122.119442,38.014282],[-122.11923,38.014411],[-122.119222,38.016368],[-122.118011,38.016378],[-122.118009,38.021158]]],[[[-122.109224,38.020158],[-122.109378,38.020503],[-122.109588,38.022391],[-122.109555,38.022613],[-122.109331,38.023009],[-122.10929,38.023229],[-122.109574,38.023638],[-122.109746,38.023805],[-122.109952,38.023927],[-122.110261,38.024008],[-122.110657,38.023969],[-122.111306,38.023609],[-122.111613,38.021911],[-122.111943,38.021651],[-122.117866,38.02117],[-122.117873,38.016337],[-122.11057,38.016315],[-122.11057,38.016209],[-122.110475,38.016209],[-122.110466,38.016797],[-122.104697,38.016762],[-122.104559,38.016839],[-122.103978,38.018709],[-122.104956,38.018742],[-122.104794,38.021134],[-122.105684,38.021294],[-122.105679,38.020096],[-122.106468,38.020186],[-122.10759,38.020009],[-122.107833,38.020164],[-122.107997,38.02008],[-122.108961,38.020022],[-122.109224,38.020158]]],[[[-122.11791,38.028021],[-122.118081,38.028349],[-122.118552,38.027443],[-122.119168,38.026627],[-122.119912,38.025927],[-122.120411,38.02557],[-122.120944,38.025265],[-122.117629,38.025696],[-122.115076,38.025818],[-122.115096,38.026085],[-122.116408,38.027176],[-122.117004,38.02747],[-122.117082,38.02736],[-122.117275,38.027453],[-122.117624,38.027702],[-122.11791,38.028021]]],[[[-122.121056,38.028626],[-122.123745,38.030536],[-122.127397,38.02808],[-122.129458,38.026927],[-122.131301,38.02602],[-122.130219,38.024434],[-122.129366,38.023333],[-122.128523,38.023571],[-122.128509,38.023506],[-122.123152,38.024913],[-122.123249,38.024977],[-122.123118,38.025014],[-122.123185,38.025154],[-122.122487,38.025348],[-122.121056,38.028626]]],[[[-122.225237,38.014349],[-122.229251,38.014375],[-122.228238,38.013503],[-122.228024,38.013671],[-122.226068,38.012115],[-122.226378,38.011869],[-122.225377,38.011087],[-122.225237,38.014349]]],[[[-122.229577,38.021774],[-122.234204,38.021641],[-122.236613,38.021642],[-122.235916,38.020915],[-122.235764,38.020909],[-122.234541,38.019534],[-122.231589,38.016388],[-122.229721,38.01478],[-122.229577,38.021774]]],[[[-122.232225,38.016107],[-122.235284,38.019391],[-122.23661,38.020915],[-122.236451,38.02092],[-122.237176,38.021646],[-122.238113,38.022062],[-122.23895,38.022234],[-122.239805,38.022242],[-122.240981,38.022028],[-122.240675,38.022024],[-122.240692,38.015568],[-122.240309,38.015622],[-122.239524,38.015491],[-122.239621,38.015177],[-122.23895,38.015086],[-122.238356,38.014419],[-122.236913,38.014093],[-122.235515,38.01361],[-122.2331,38.012453],[-122.232992,38.012288],[-122.232849,38.012223],[-122.232823,38.012269],[-122.232597,38.012171],[-122.232336,38.012211],[-122.2322,38.012354],[-122.231037,38.011752],[-122.231041,38.011518],[-122.229949,38.01112],[-122.229732,38.011262],[-122.229428,38.011776],[-122.228415,38.012431],[-122.229002,38.012891],[-122.228749,38.013093],[-122.232225,38.016107]],[[-122.235881,38.015728],[-122.234499,38.01573],[-122.234489,38.015023],[-122.233524,38.014213],[-122.232559,38.013002],[-122.234662,38.013798],[-122.235865,38.014573],[-122.235866,38.014682],[-122.235265,38.014625],[-122.235268,38.014779],[-122.23587,38.014935],[-122.235881,38.015728]]],[[[-122.124637,38.015547],[-122.125412,38.015599],[-122.126503,38.014945],[-122.126225,38.014593],[-122.124637,38.015547]]],[[[-122.124242,38.015429],[-122.124637,38.015547],[-122.126225,38.014593],[-122.126046,38.014356],[-122.124242,38.015429]]],[[[-122.118011,38.016378],[-122.119222,38.016368],[-122.11923,38.014411],[-122.118022,38.014456],[-122.118011,38.016378]]],[[[-122.117402,38.016336],[-122.117873,38.016337],[-122.117875,38.014033],[-122.116456,38.014034],[-122.116455,38.014569],[-122.116937,38.014563],[-122.116956,38.015288],[-122.115792,38.015267],[-122.11578,38.014787],[-122.115976,38.014634],[-122.115975,38.014572],[-122.11564,38.014573],[-122.115641,38.01633],[-122.116009,38.016332],[-122.115969,38.016093],[-122.116102,38.016097],[-122.116097,38.015924],[-122.116523,38.015919],[-122.116485,38.0158],[-122.117388,38.015787],[-122.117402,38.016336]]],[[[-122.116273,38.013495],[-122.116505,38.013496],[-122.116513,38.012801],[-122.116279,38.012798],[-122.116279,38.012658],[-122.116108,38.012657],[-122.116098,38.013494],[-122.116273,38.013495]]],[[[-122.126292,38.014725],[-122.126503,38.014945],[-122.126663,38.014882],[-122.126798,38.014651],[-122.126046,38.014356],[-122.126292,38.014725]]],[[[-122.109919,38.013018],[-122.109951,38.013496],[-122.110898,38.013462],[-122.110898,38.013279],[-122.111071,38.01328],[-122.111074,38.012518],[-122.109884,38.0125],[-122.109919,38.013018]]],[[[-122.11057,38.016315],[-122.115641,38.01633],[-122.11564,38.014573],[-122.116271,38.014571],[-122.116273,38.013495],[-122.116098,38.013494],[-122.116108,38.012657],[-122.114194,38.012617],[-122.11419,38.013613],[-122.11107,38.013604],[-122.111071,38.01328],[-122.110898,38.013279],[-122.110898,38.013462],[-122.109951,38.013496],[-122.110024,38.014571],[-122.110569,38.014389],[-122.11057,38.016315]]],[[[-122.102463,38.01353],[-122.102802,38.014015],[-122.104269,38.011778],[-122.103748,38.011572],[-122.102463,38.01353]]],[[[-122.105313,38.012176],[-122.104476,38.014541],[-122.105332,38.014295],[-122.107238,38.014105],[-122.107303,38.013091],[-122.109919,38.013018],[-122.109884,38.0125],[-122.106589,38.01253],[-122.106087,38.012452],[-122.105313,38.012176]]],[[[-122.10053,38.011206],[-122.103289,38.012272],[-122.103748,38.011572],[-122.10098,38.010481],[-122.10053,38.011206]]],[[[-122.099258,38.01881],[-122.100457,38.018834],[-122.101813,38.018632],[-122.102552,38.01672],[-122.102387,38.015144],[-122.103388,38.014855],[-122.102463,38.01353],[-122.103289,38.012272],[-122.10053,38.011206],[-122.098049,38.015242],[-122.094824,38.013976],[-122.093562,38.014513],[-122.094139,38.015106],[-122.094515,38.015918],[-122.095369,38.016782],[-122.095705,38.017915],[-122.096192,38.018354],[-122.096704,38.018729],[-122.099258,38.01881]]]].forEach(c=>mk("site other",geomD({type:"Polygon",coordinates:c})));
 })();
 
 const RB=(()=>{const g=D.geo_ring.features[0].geometry,polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;polys.forEach(p=>p[0].forEach(q=>{const x=X(q[0]),y=Y(q[1]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}));return {x0,x1,y0,y1,cx:(x0+x1)/2};})();
@@ -609,15 +645,16 @@ function fit(){
   const bb=VIEWS[S.view];
   const x0=X(bb.lon[0]),x1=X(bb.lon[1]),y0=Y(bb.lat[1]),y1=Y(bb.lat[0]);
   const bw=x1-x0,bh=y1-y0;
-  const pc=$("panelCard");
+  const pc=$("panelCard"); const _bb=$("bottombar"), _lg=$("legend"); const bbh=_bb.offsetHeight, lgh=mob?0:_lg.offsetHeight;
+  document.documentElement.style.setProperty("--bb",bbh+"px");
   const padL=mob?8:($("left").offsetWidth+28);
-  const padR=mob?8:(pc.hidden?(S.tab==="rich"?(W<=1100?330:372)+28:20):pc.offsetWidth+28);
+  const padR=mob?8:20;
   const tb=$("topbar").getBoundingClientRect();
   document.documentElement.style.setProperty("--bar",Math.round(tb.height)+"px");
   if(mob) $("legend").style.top=(tb.bottom+8)+"px"; else $("legend").style.top="";
-  pc.style.top=(tb.bottom+(mob?8:10))+"px"; pc.style.maxHeight=mob?"":("calc(100vh - "+(tb.bottom+24)+"px)");
+  { const avail=(mob?Math.round(H*0.34):(H-(tb.bottom+12)-bbh-40)); const tc=$("left").firstElementChild.offsetHeight; document.documentElement.style.setProperty("--pmax",Math.max(160,avail-tc-12)+"px"); }
   const padT=mob?($("legend").getBoundingClientRect().bottom+10):(tb.bottom+20);
-  const padB=mob?Math.round(H*0.40)+16:($("legend").offsetHeight+30);
+  const padB=mob?Math.round(H*0.34)+bbh+16:(Math.max(bbh,lgh)+30);
   const aw=Math.max(W-padL-padR,200), ah=Math.max(H-padT-padB,200);
   const s=Math.min(aw/bw,ah/bh);
   const vw=W/s, vh=H/s;
@@ -688,7 +725,7 @@ function countyLabels(fs){
       const c=labelPoint(ring,fr);
       if(c&&(!best||c.share>best.share)) best=c;
     });
-    if(!best||best.share<0.04) return;
+    if(!best||best.share<(name==="San Francisco"||name==="Marin"?0.002:0.04)) return;
     const t=document.createElementNS(NS,"text");
     const nx=name==="Solano"?80/curScale:0, ny=name==="Solano"?16/curScale:0;t.setAttribute("x",(best.x+nx).toFixed(1));t.setAttribute("y",(best.y+ny).toFixed(1));t.setAttribute("class","ctylbl");
     t.setAttribute("style",`font-size:${fs*1.05}px`);t.textContent=name+" County";gL.appendChild(t);
@@ -773,14 +810,11 @@ function renderMap(){
 function renderLegend(){
   const l=L[S.layer], c=classesFor(l);
   const per=S.layer==="asthma"?` · ${PERIODS.find(x=>x[0]===S.period)[1]}`:"";
-  let h=`<p class="legtitle">${l.label}${per}</p><p class="legsub">${l.unit}. Classes are quantiles (about equal numbers of ZIP areas per color). Colored areas are Contra Costa County ZIP areas. Gray is land outside them; blue is water.</p><div class="swatches">`;
-  const f=l.id==="income"?(v=>fInc(v)):(l.id==="asthma"?(v=>v.toFixed(0)):(v=>v.toFixed(1)+"%"));
-  for(let i=0;i<c.k;i++){
-    h+=`<span class="sw"><i style="background:${c.pal[i]}"></i>${f(c.edges[i])} to ${f(c.edges[i+1])}</span>`;
-  }
-  h+=`<span class="sw"><i class="nodata"></i>No data</span></div>`;
-  h+=`<div class="swatches" style="margin-top:2px"><span class="sw"><i class="ringkey"></i>3-mile ring</span><span class="sw"><i class="sitekey"></i>Refinery parcels used for the ring</span></div>`;
-  if(showRefs) h+=`<div class="swatches" style="margin-top:2px"><span class="sw"><i class="refkey"></i>Refinery listed by EIA (circle area grows with capacity)</span><span class="sw"><i class="refgone"></i>Not listed after 2020</span></div>`;
+  const f=l.id==="income"?(v=>fInc(v)):(l.id==="asthma"?(v=>v.toFixed(1)):(v=>v.toFixed(1)+"%"));
+  let h=`<p class="legtitle">${l.short}${per}</p><p class="legsub">${l.unit}</p>`;
+  h+=`<div class="legbar" role="img" aria-label="Color scale from lowest to highest, in ${c.k} classes">`+c.pal.map(p=>`<i style="background:${p}"></i>`).join("")+`</div>`;
+  h+=`<div class="legends"><span><b>${f(c.edges[0])}</b><small>lowest</small></span><span><b>${f(c.edges[c.k])}</b><small>highest</small></span></div>`;
+  h+=`<div class="swatches" style="margin-top:2px"><span class="sw"><i class="nodata"></i>No data</span><span class="sw"><i class="ringkey"></i>3-mile circle</span><span class="sw"><i class="sitekey"></i>Chevron Richmond</span><span class="sw"><i class="otherkey"></i>Other Refineries</span></div>`;
   $("legend").innerHTML=h;
 }
 
@@ -833,21 +867,25 @@ function panelZip(z){
     });
     h+=`</dl>`+spark(z)+`<p class="small" style="margin:0">Annual rates. Hover a dot for visits that year. Years without a dot have no reported rate.</p>`;
   } else h+=`<p class="na">No rate for this ZIP area in the CDPH file (2013–2022, child age group).</p>`;
-  h+=`<h3>Who lives here (survey estimates, 2020–2024)</h3><dl class="kv">`+
-    row("Median household income",est(d.income,fInc,mInc),"income")+
-    row("People below poverty level",est(d.poverty,fPct,mPct),"poverty")+
-    row("Homes that are rented",est(d.renter,fPct,mPct),"renter")+
-    row("Homes built before 1960",est(d.pre1960,fPct,mPct),"pre1960")+
-    row("People without health insurance",est(d.uninsured,fPct,mPct),"uninsured")+`</dl>`;
+  const c=D.ring_cmp;
+  const zr=(name,id,zv,io)=>`<tr class="${S.layer===id?"active":""}"><td>${name}</td><td>${zv}</td><td>${io[0]}</td><td>${io[1]}</td></tr>`;
+  const P=v=>v.toFixed(1)+"%", I=v=>"$"+n0(v);
+  h+=`<h3>Who lives here (survey, 2020–2024)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Measure</th><th scope="col">This ZIP area</th><th scope="col">Inside ring</th><th scope="col">Outside ring</th></tr></thead><tbody>`+
+    zr("Median household income","income",est(d.income,fInc,mInc),[I(c.income[0]),I(c.income[1])])+
+    zr("People below poverty level","poverty",est(d.poverty,fPct,mPct),[P(c.poverty[0]),P(c.poverty[1])])+
+    zr("Homes that are rented","renter",est(d.renter,fPct,mPct),[P(c.renter[0]),P(c.renter[1])])+
+    zr("Homes built before 1960","pre1960",est(d.pre1960,fPct,mPct),[P(c.pre1960[0]),P(c.pre1960[1])])+
+    zr("People without health insurance","uninsured",est(d.uninsured,fPct,mPct),[P(c.uninsured[0]),P(c.uninsured[1])])+`</tbody></table>`;
   h+=`<h3>Who owns (2026 Assessor roll)</h3>`;
   if(d.parcel){
+    h+=`<table class="cmp zcmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">This ZIP area</th><th scope="col">Inside ring</th><th scope="col">Outside ring</th></tr></thead><tbody>`+
+      zr("May not be owner-occupied","nonocc",P(d.parcel.sf_nonocc_pct),[P(c.sf_nonocc[0]),P(c.sf_nonocc[1])])+
+      zr("Claim homeowner tax break","ho",P(d.parcel.sf_ho_pct),[P(c.sf_ho[0]),P(c.sf_ho[1])])+`</tbody></table>`;
     h+=`<dl class="kv">`+
-      row("Single-family and townhouse parcels",n0(d.parcel.sf_parcels),"__")+
-      row("May not be owner-occupied",d.parcel.sf_nonocc_pct.toFixed(1)+"%","nonocc")+
-      row("Claim homeowner tax break",d.parcel.sf_ho_pct.toFixed(1)+"%","ho")+
+      row("Single-family and townhouse parcels in this ZIP area",n0(d.parcel.sf_parcels),"__")+
       row("Residential parcels inside the ring",d.parcel.pct_in_ring.toFixed(1)+"%","inring")+`</dl>`;
   } else h+=`<p class="na">Not computed for this ZIP area. Ownership results cover ZIP areas with at least 200 residential parcels.</p>`;
-  h+=`<p class="callout">One ZIP area is not one household. These numbers describe areas and cannot be used to say anything about a person or a home.</p>`;
+  h+=`<p class="small">Survey figures: "inside" is the 25 Census tracts with at least half their housing units inside the ring; "outside" is the 214 tracts with under 10% inside. Ownership figures: parcels inside the ring versus all other residential parcels in Contra Costa County. Asthma rates are not compared between inside and outside, because averaging ZIP rates would ignore population size.</p>`;
   return h;
 }
 
@@ -875,7 +913,6 @@ function panelDefault(){
   } else {
     h+=`<p>Click a ZIP area to see its rates by period and a year-by-year line. Four ZIP areas (94801, 94804, 94806, 94805) have most of their residential parcels inside the ring.</p><p class="small">ED visit rates are not compared between ring and outside here, because averaging ZIP rates would ignore population size and this map does not adjust for other differences between areas.</p>`;
   }
-  h+=`<p class="callout">The ring area also differs from the rest of the county on income, poverty, housing age and insurance, and none of that is adjusted for. These comparisons show patterns, not causes.</p>`;
   return h;
 }
 
@@ -945,7 +982,6 @@ function select(z){
 $("closeP").addEventListener("click",()=>select(null));
 /* ---------- tabs: each tab is its own map with its own layer, period and selection ---------- */
 function applyTabText(t){
-  $("tabKick").textContent=TABS[t].kick; $("tabTitle").textContent=TABS[t].title; $("tabNote").textContent=TABS[t].note;
   document.documentElement.style.setProperty("--tabc",TABS[t].color);
   document.title=TABS[t].title+" · Child asthma ER visits near the Richmond Chevron refinery";
 }
@@ -956,6 +992,7 @@ function setTab(t){
   document.querySelectorAll(".tabs [role=tab]").forEach(b=>{const on=b.dataset.tab===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
   $("mapwrap").setAttribute("aria-labelledby","tab-"+t);
   applyTabText(t);
+  S.labels=true;
   { const w=$("mapwrap"); w.classList.remove("swap"); void w.offsetWidth; w.classList.add("swap"); }
   svg.classList.toggle("ringtab",t==="ring");
   buildLayerPills(); syncPeriod(); hideTip();
@@ -1004,36 +1041,27 @@ function refTipAt(x,y,r){
   tip.style.left=Math.max(8,l)+"px";tip.style.top=Math.max(8,t)+"px";
 }
 /* labels that would sit on ZIP numbers are moved toward open water (offset in screen pixels) and tied to the marker with a line */
-const REFOFF={chevron_richmond:[-78,34],p66_rodeo:[-46,-40],valero_benicia:[34,-26]};
+const REFOFF={chevron_richmond:[-78,34],p66_rodeo:[-46,-40]};
 function renderRefs(){
   gF.innerHTML=""; if(!showRefs) return;
   const vb=curVB, fs=(S.view==="rich"?11:9)/curScale;
   D.refineries.forEach(r=>{
     const x=X(r.lon),y=Y(r.lat); if(x<vb[0]||x>vb[0]+vb[2]||y<vb[1]||y>vb[1]+vb[3]) return;
-    const cap=(r.y2022&&r.y2022.cap)||(r.y2013&&r.y2013.cap)||0, gone=!r.y2022;
-    const rad=(4.5+7*Math.sqrt(cap/245271))/curScale;
-    const c=document.createElementNS(NS,"circle");
-    c.setAttribute("cx",x.toFixed(2));c.setAttribute("cy",y.toFixed(2));c.setAttribute("r",rad.toFixed(2));
-    c.setAttribute("class","refm"+(gone?" gone":""));c.setAttribute("tabindex","0");c.setAttribute("role","img");
-    c.setAttribute("aria-label",`Refinery: ${r.name}. ${r.y2022?refRow(r.y2022)+" on Jan. 1, 2022":"Not listed by EIA after Jan. 1, "+r.last}.`);
-    c.addEventListener("mousemove",e=>refTipAt(e.clientX,e.clientY,r));c.addEventListener("mouseleave",hideTip);
-    c.addEventListener("focus",()=>{const b=c.getBoundingClientRect();refTipAt(b.left+b.width/2,b.top+b.height/2,r);});c.addEventListener("blur",hideTip);
+    const gone=!r.y2022, rad=0;
     const off=(r.id==="chevron_richmond"&&S.tab==="county")?[14,58]:REFOFF[r.id];
     if(S.labels&&off){
       const ln=document.createElementNS(NS,"line");ln.setAttribute("x1",x.toFixed(2));ln.setAttribute("y1",y.toFixed(2));
       ln.setAttribute("x2",(x+off[0]/curScale).toFixed(2));ln.setAttribute("y2",(y+off[1]/curScale).toFixed(2));ln.setAttribute("class","refld");gF.appendChild(ln);
     }
-    gF.appendChild(c);
     if(S.labels){
       const t=document.createElementNS(NS,"text");
       if(off){ t.setAttribute("x",(x+off[0]/curScale+(off[0]<0?-3:3)/curScale).toFixed(2));t.setAttribute("y",(y+off[1]/curScale).toFixed(2)); }
       else { t.setAttribute("x",(x+r.side*(rad+3/curScale)).toFixed(2));t.setAttribute("y",y.toFixed(2)); }
       const anc=off?(off[0]<0?"end":"start"):(r.side>0?"start":"end");
-      t.setAttribute("class","reflbl");t.setAttribute("style",`font-size:${fs*0.95}px;text-anchor:${anc}`);t.textContent=r.short+(gone?" (closed)":"");gF.appendChild(t);
+      t.setAttribute("class","reflbl hov");t.setAttribute("tabindex","0");t.addEventListener("mousemove",e=>refTipAt(e.clientX,e.clientY,r));t.addEventListener("mouseleave",hideTip);t.addEventListener("focus",()=>{const q=t.getBoundingClientRect();refTipAt(q.left+q.width/2,q.top+q.height/2,r);});t.addEventListener("blur",hideTip);t.setAttribute("style",`font-size:${fs*0.95}px;text-anchor:${anc}`);t.textContent=r.short+(gone?" (closed)":"");gF.appendChild(t);
     }
   });
 }
-$("refChk").addEventListener("change",e=>{showRefs=e.target.checked;renderRefs();renderLegend();});
 (function buildRefTable(){
   const host=$("refTbl"); if(!host) return;
   let h=`<table class="refs"><thead><tr><th>Refinery</th><th>Operator, Jan. 1, 2022 (or last listed)</th><th>Capacity, 2013</th><th>Capacity, 2022</th><th>Status and notes</th><th>Location source</th></tr></thead><tbody>`;

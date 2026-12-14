@@ -35,4 +35,11 @@ rep('LAYERS.filter(l=>!allowed||allowed.includes(l.id)).forEach(l=>{(groups[l.gr
     'const ORD=["asthma","nonocc","renter","income","poverty","pre1960","uninsured"];\n  LAYERS.filter(l=>ORD.includes(l.id)&&(!allowed||allowed.includes(l.id))).sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id)).forEach(l=>{const g=l.id==="asthma"?"Health":"Who Lives Here";(groups[g]=groups[g]||[]).push(l);});')
 # (6) red-bar disclaimer in the ring-tab side box removed (the Notes window still carries the caveats)
 s,n=re.subn(r'\n  h\+=`<p class="callout">The ring area also differs[^\n]*\n','\n',s); assert n==1
+# (7) ring tab is a general inside-vs-outside view: ZIP areas cannot be selected there (other tabs unchanged)
+rep('function select(z){\n  S.sel=z||null;','function select(z){\n  if(z&&S.tab==="ring") return;\n  S.sel=z||null;')
+rep('<p class="sub">Click a ZIP area on the map for its full profile.</p>','')
+rep('.zip{stroke:#fff;','svg.ringtab .zip{cursor:default}\n.zip{stroke:#fff;')
+# (8) Chevron label always swings west over the bay water, on every tab (it used to sit over 94804 on the county tab)
+rep('const off=(r.id==="chevron_richmond"&&S.tab==="county")?[14,58]:REFOFF[r.id];','const off=REFOFF[r.id];')
+rep('chevron_richmond:[-78,34]','chevron_richmond:[-84,30]')
 open(D+"index_refineries_v5.html","w",encoding="utf8").write(s); print("ok",len(s))

@@ -279,11 +279,13 @@ svg#map.ringtab path.ring{stroke-width:3.4px}
 .bbar .togs[hidden]{display:none}
 .bbar .layerdesc{font-size:12px;line-height:1.35;margin:0}
 #layerGroups:empty{display:none}
+#layerDesc:empty{display:none}
 #left .inintro{margin-top:10px;padding-top:9px;border-top:1px solid var(--rule)}
 #left .inintro2{margin-top:8px}
 .panel h3.bold{font-weight:800;color:var(--ink);font-size:12.5px}
 #left .hintline{margin-top:4px}
 .bbar[hidden]{display:none}
+#periodBox legend{line-height:1.4}
 .morehint{position:sticky;bottom:0;height:0;pointer-events:none}
 .morehint[hidden]{display:none}
 .morehint span{position:absolute;left:-16px;right:-16px;bottom:-16px;height:46px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;color:var(--ink);background:linear-gradient(rgba(255,255,255,0),var(--card) 70%)}
@@ -362,8 +364,8 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
   <div class="bbrow">
     <div class="groups" id="layerGroups" role="group" aria-label="Choose what the map shows"></div>
     <fieldset id="periodBox" hidden>
-      <legend>Asthma period</legend>
-      <div class="pills" id="periodPills" role="radiogroup" aria-label="Asthma period"></div>
+      <legend>Child Asthma Emergency Dept. Visit Rate by Period</legend>
+      <div class="pills" id="periodPills" role="radiogroup" aria-label="Child asthma emergency dept. visit rate by period"></div>
     </fieldset>
   </div>
   <p class="layerdesc" id="layerDesc" aria-live="polite"></p>
@@ -379,7 +381,7 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
 <div class="topbar float" id="topbar">
   <div class="tabs" role="tablist" aria-label="Choose a map">
     <button type="button" role="tab" id="tab-ring" data-tab="ring" aria-selected="true" aria-controls="mapwrap" tabindex="0"><span class="num" aria-hidden="true">1</span><span class="tl">Living Near the Refinery</span></button>
-    <button type="button" role="tab" id="tab-explore" data-tab="explore" aria-selected="false" aria-controls="mapwrap" tabindex="-1"><span class="num" aria-hidden="true">2</span><span class="tl">Explore the Map</span></button>
+    <button type="button" role="tab" id="tab-explore" data-tab="explore" aria-selected="false" aria-controls="mapwrap" tabindex="-1"><span class="num" aria-hidden="true">2</span><span class="tl">Explore Contra Costa County</span></button>
   </div>
   <div class="tools">
     <button type="button" class="solo" id="cmpToggle" hidden>Show comparison</button>
@@ -497,7 +499,7 @@ const fRate = v => v==null?null:v.toFixed(1);
 const LAYERS = [
  {id:"asthma",grp:"Health",label:"Child asthma ED visits",pal:"orange",fmt:fRate,unit:"visits per 10,000 children (rate as published by CDPH)",
   get:(z,p)=>z.asthma&&z.asthma[p]?z.asthma[p].rate:null,
-  desc:"<b>Child asthma emergency department visit rate.</b> Average of the annual ZIP-area rates in the period, as published by the California Department of Public Health. Color classes are shared across the three periods, so the same color means the same rate in every period."},
+  desc:""},
  {id:"income",grp:"Who lives here (survey)",label:"Median household income",pal:"teal",fmt:fInc,unit:"dollars, 2020–2024 5-year estimate",
   get:z=>z.income.est,
   desc:"<b>Median household income</b>, American Community Survey 2020–2024. Darker means higher income. Values are capped at $250,001."},
@@ -559,7 +561,7 @@ function colorFor(l,v){ return v==null?"url(#hatch)":classesFor(l).pal[classOf(l
 const S={layer:"asthma",period:"2013-2015",view:"rich",sel:null,labels:true,cmp:true,tab:"ring"};
 const TABS={
   ring:{kick:"Map 1 of 2",title:"Living Near the Refinery",color:"#6a4fb0",view:"rich",layers:[],note:"The map shows child asthma ED visit rates. Pick a period to change the colors. The box on the left lists every measure for the area inside the 3-mile ring and the area outside it. Click a ZIP area for its own numbers; Close returns to the comparison."},
-  explore:{kick:"Map 2 of 2",title:"Explore the Map",color:"#cf112c",view:"mid",layers:null,note:"Zoom with the + and − buttons, the scroll wheel or a pinch. Drag to move the map. Double-click empty map to reset the view. Click a ZIP area for its full profile."}
+  explore:{kick:"Map 2 of 2",title:"Explore Contra Costa County",color:"#cf112c",view:"mid",layers:null,note:"Zoom with the + and − buttons, the scroll wheel or a pinch. Drag to move the map. Double-click empty map to reset the view. Click a ZIP area for its full profile."}
 };
 const TS={explore:{layer:"asthma",period:"2013-2015",sel:null},ring:{layer:"asthma",period:"2013-2015",sel:null}};
 const $=id=>document.getElementById(id);
@@ -706,7 +708,7 @@ function fit(){
   const tb=$("topbar").getBoundingClientRect();
   document.documentElement.style.setProperty("--bar",Math.round(tb.height)+"px");
   if(mob) $("legend").style.top=(tb.bottom+8)+"px"; else $("legend").style.top="";
-  { const avail=(mob?Math.round(H*0.34):(S.tab==="ring"?(H-(tb.bottom+12)-14):(H-(tb.bottom+12)-14))); const tc=$("left").firstElementChild.offsetHeight; document.documentElement.style.setProperty("--pmax",Math.max(160,avail-tc-(!mob&&S.tab!=="ring"?bbh+10:0)-(S.tab==="ring"&&!mob?10:12))+"px"); }
+  { const avail=(mob?Math.round(H*0.34):(S.tab==="ring"?(H-(tb.bottom+12)-14):(H-(tb.bottom+12)-14))); const tc=$("left").firstElementChild.offsetHeight; document.documentElement.style.setProperty("--pmax",Math.max(160,avail-tc-(!mob?bbh+10:0)-(S.tab==="ring"&&!mob?10:12))+"px"); }
   const padT=mob?($("legend").getBoundingClientRect().bottom+10):(tb.bottom+20);
   const padB=mob?Math.round(H*0.34)+bbh+16:(Math.max(bbl,lgh)+30);
   const aw=Math.max(W-padL-padR,200), ah=Math.max(H-padT-padB,200);
@@ -973,8 +975,6 @@ function spark(z){
 function panelZip(z){
   const d=zipsObj[z], pr=PERIODS;
   let h=`<h2>ZIP area ${z}</h2>`;
-  if(d.parcel) h+=`<p class="sub">${d.parcel.pct_in_ring.toFixed(1)}% of its ${n0(d.parcel.res_parcels)} residential parcels are inside the 3-mile ring.</p>`;
-  else h+=`<p class="sub">Parcel ownership was not summarized for this ZIP area.</p>`;
   h+=`<h3>Child asthma ED visits, rate per 10,000</h3>`;
   if(d.asthma){
     h+=`<dl class="kv">`;
@@ -1002,7 +1002,7 @@ function panelZip(z){
       row("Single-family and townhouse parcels in this ZIP area",n0(d.parcel.sf_parcels),"__")+
       row("Residential parcels inside the ring",d.parcel.pct_in_ring.toFixed(1)+"%","inring")+`</dl>`;
   } else h+=`<p class="na">Not computed for this ZIP area. Ownership results cover ZIP areas with at least 200 residential parcels.</p>`;
-  h+=`<p class="small">Survey figures: "inside" is the 4 ZIP areas (94801, 94804, 94805, 94806) where most residential parcels are inside the ring; "outside" is the other 32 ZIP areas. Ownership figures: parcels inside the ring versus all other residential parcels in Contra Costa County. Asthma rates are not compared between inside and outside, because averaging ZIP rates would ignore population size.</p>`;
+  h+=`<p class="small">Survey figures: "inside" is the 4 ZIP areas (94801, 94804, 94805, 94806) where most residential parcels are inside the ring; "outside" is the other 32 ZIP areas. Ownership figures: parcels inside the ring versus all other residential parcels in Contra Costa County.</p>`;
   return h;
 }
 
@@ -1128,7 +1128,7 @@ function applyTabText(t){
 function setTab(t){
   if(!TABS[t]) return;
   TS[S.tab]={layer:S.layer,period:S.period,sel:S.sel};
-  S.tab=t; resetPan(); S.cmpOpen=false; Object.assign(S,TS[t]); S.view=TABS[t].view; S.cmp=(t==="ring"&&!S.sel);
+  const keepP=S.period; S.tab=t; resetPan(); S.cmpOpen=false; Object.assign(S,TS[t]); S.period=keepP; S.view=TABS[t].view; S.cmp=(t==="ring"&&!S.sel);
   document.querySelectorAll(".tabs [role=tab]").forEach(b=>{const on=b.dataset.tab===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
   $("mapwrap").setAttribute("aria-labelledby","tab-"+t);
   applyTabText(t);
@@ -1156,15 +1156,11 @@ document.querySelectorAll("dialog [data-close]").forEach(b=>b.addEventListener("
 document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close();}));
 window.addEventListener("resize",()=>{updatePanelVis();fit();renderLabels();});
 function movePeriod(){
-  const ring=S.tab==="ring", box=$("periodBox"), desc=$("layerDesc"), hint=document.querySelector("#bottombar .hintline,.titlecard .hintline");
-  const host=ring?document.querySelector(".titlecard"):document.querySelector("#bottombar .bbrow");
-  if(ring){ if(box.parentNode!==host) host.appendChild(box); } else if(box.parentNode!==host||host.firstChild!==box) host.insertBefore(box,host.firstChild);
-  box.querySelector("legend").textContent=ring?"Asthma period":"Asthma ER visits";
-  box.classList.toggle("inintro",ring);
-  const bar=$("bottombar");
-  if(ring){ [desc,hint].forEach(e=>{ if(e.parentNode!==document.querySelector(".titlecard")) document.querySelector(".titlecard").appendChild(e); }); desc.classList.add("inintro2"); }
-  else { [desc,hint].forEach(e=>{ if(e.parentNode!==bar) bar.appendChild(e); }); desc.classList.remove("inintro2"); }
-  bar.hidden=ring;
+  const ring=S.tab==="ring", box=$("periodBox"), desc=$("layerDesc"), hint=document.querySelector("#bottombar .hintline");
+  const host=document.querySelector("#bottombar .bbrow"), bar=$("bottombar");
+  if(box.parentNode!==host||host.firstChild!==box) host.insertBefore(box,host.firstChild);
+  box.classList.remove("inintro"); desc.classList.remove("inintro2");
+  hint.hidden=ring; bar.hidden=false;
 }
 function renderAll(){
   movePeriod();

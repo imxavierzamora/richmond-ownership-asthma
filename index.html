@@ -152,6 +152,8 @@ svg#map{position:absolute;inset:0;width:100%;height:100%;display:block}
 .titlecard{padding:12px 14px 10px}
 .kicker{font:600 10.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 h1{font:700 18px/1.18 var(--serif);margin:0 0 6px;letter-spacing:-.005em}
+@media (min-width:821px){.titlecard h1{font-size:28px;line-height:33px}}
+.panel h2.ovt{font-size:22px;line-height:25.3px}
 .deck{font:400 13px/1.4 var(--serif);color:var(--ink2);margin:0 0 6px}
 .byline{font-size:11.5px;color:var(--ink3);margin:0;line-height:1.4}
 .byline b{color:var(--ink2)}
@@ -922,12 +924,7 @@ function cmpRow(name,vals,fmt,moes){
 function ringOverview(){
   const c0=D.ring_cmp, P=v=>v.toFixed(1)+"%";
   const tw=a=>a.slice(0,2), c=Object.assign({},c0,{renter:tw(c0.renter),income:tw(c0.income),poverty:tw(c0.poverty),pre1960:tw(c0.pre1960),uninsured:tw(c0.uninsured),renter_moe:tw(c0.renter_moe),poverty_moe:tw(c0.poverty_moe),pre1960_moe:tw(c0.pre1960_moe),uninsured_moe:tw(c0.uninsured_moe)});
-  let h=`<h2>Inside vs. Outside: An Overview</h2>`;
-  h+=`<h3 class="bold">Who owns (2026 Assessor roll)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">Inside 3-mile ring</th><th scope="col">Outside ring*</th></tr></thead><tbody>`+
-    `<tr><td>May not be owner-occupied</td><td>${P(c.sf_nonocc[0])}</td><td>${P(c.sf_nonocc[1])}</td></tr>`+
-    `<tr><td>Claim homeowner tax break</td><td>${P(c.sf_ho[0])}</td><td>${P(c.sf_ho[1])}</td></tr>`+
-    `<tr><td>Parcels counted</td><td>${n0(c.sf_nonocc_n[0])}</td><td>${n0(c.sf_nonocc_n[1])}</td></tr></tbody></table>`+
-    `<p class="small">*Outside means all other residential parcels in Contra Costa County beyond the 3-mile ring. The gap between the groups ranged from 6.0 to 11.8 percentage points depending on how "unclear" and trust-held parcels were treated.</p>`;
+  let h=`<h2 class="ovt">Inside vs. Outside: An Overview</h2>`;
   h+=`<h3 class="bold">Who lives here (survey, 2020–2024)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Measure</th><th scope="col">Inside ring (4 ZIP areas)</th><th scope="col">Outside ring (32 ZIP areas)</th></tr></thead><tbody>`+
     cmpRow("Homes that are rented",c.renter,v=>P(v),c.renter_moe)+
     cmpRow("Median household income",c.income,v=>"$"+n0(v))+
@@ -935,6 +932,11 @@ function ringOverview(){
     cmpRow("Homes built before 1960",c.pre1960,v=>P(v),c.pre1960_moe)+
     cmpRow("People without health insurance",c.uninsured,v=>P(v),c.uninsured_moe)+`</tbody></table>`+
     `<p class="small">Inside ring: 4 ZIP areas (94801, 94804, 94805, 94806), where most residential parcels are inside the 3-mile ring. Outside ring: the other county ZIP areas. ± is the 90% margin of error. Income figures are weighted medians of ZIP-area medians, so they are approximate and have no margin of error.</p>`;
+  h+=`<h3 class="bold">Who owns (2026 Assessor roll)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">Inside 3-mile ring</th><th scope="col">Outside ring*</th></tr></thead><tbody>`+
+    `<tr><td>May not be owner-occupied</td><td>${P(c.sf_nonocc[0])}</td><td>${P(c.sf_nonocc[1])}</td></tr>`+
+    `<tr><td>Claim homeowner tax break</td><td>${P(c.sf_ho[0])}</td><td>${P(c.sf_ho[1])}</td></tr>`+
+    `<tr><td>Parcels counted</td><td>${n0(c.sf_nonocc_n[0])}</td><td>${n0(c.sf_nonocc_n[1])}</td></tr></tbody></table>`+
+    `<p class="small">*Outside means all other residential parcels in Contra Costa County beyond the 3-mile ring. The gap between the groups ranged from 6.0 to 11.8 percentage points depending on how "unclear" and trust-held parcels were treated.</p>`;
   return h;
 }
 function panelDefault(){

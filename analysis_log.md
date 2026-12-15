@@ -336,3 +336,17 @@ File: index.html and maps/richmond_map_detailed_3_tabs.html. Built by scripts/27
 Changes: (1) The title card is an opening pop-up with an Explore button, with Notes and sources and Data table below it; it minimizes into a Home button beside the map 1 tab. (2) ZIP Overview, Legend and Layers are tabs on the left; the legend slides out and in from the left. (3) The 3-mile ring is centered. (4) ZIP Overview is open by default on map 1. (5) Map 2 no longer shows the small ZIP hover pop-up; the bottom card carries the ZIP area's figures. (6) A data table row opens that ZIP area on map 2. (7) In landscape, the zoom buttons hide while a card is open.
 Checks: headless Chromium emulating iPhone 13, iPhone SE and iPhone 13 landscape; no script errors; no horizontal scroll. Desktop compared with the previous build at 1440 by 900 on map 1. Not tested by Claude on a physical phone or in Safari.
 Open: with ZIP Overview open by default, the legend is tucked on opening; map 1 still shows the small ZIP pop-up on tap; on desktop, a data table row clicked from map 1 does not select the ZIP area.
+
+## Refinery note wording (2026-12-14)
+At the author's direction, the Tesoro Martinez note on the map now reads "Closed in 2020". The wording about removal from the EIA report was dropped. Display only; no data changed.
+
+## Stage 6w: Corrections to map notes; final folder assembled (2026-12-14)
+Display and documentation only; no data or analysis results changed.
+- Map notes: added a sentence on use code 14 (added to page_template_countywide.html). Removed the "Still being verified" box. Replaced the note that Chevron parcels in books 405 and 408 had not been reviewed. Added that the 3-mile ring extends into Marin County. Removed the "about 2,900 acres" wording, which had no recorded source (scripts/28_notes_fixes.py).
+- Martinez (Marathon) note now reads "Closed in 2020" (refineries.json in the final folder).
+- Use code 14 check: county description "Single Family on other than single family land"; kept as residential. It covers 17.0% of single-family and townhouse parcels inside the ring (4,212 of 24,802) and 1.5% outside (4,292 of 277,719). Share that may not be owner-occupied, with / without: inside 23.2% / 22.0%, outside 15.8% / 15.5%.
+- Marin check: U.S. Census Bureau 2020 blocks in Marin County (TIGERweb) whose center point is inside the ring hold 363 housing units and 813 residents. These are not in the parcel figures.
+- Water source files downloaded again from the Census Bureau; they rebuild water.json exactly. Added scripts/09_map_export_boundaries.py for comparison with the QGIS boundary exports.
+- Later the same day: the ownership note now cites the 2026 secured roll (prime owner Chevron USA Inc. on 15 of the 16 boundary parcels, Standard Oil Co. of CA on 1; checked against the roll). The EIA note now cites Table 3 for the 2013 and 2022 figures (scripts/28_notes_fixes.py).
+- Refinery popup on the map: the 2013 and 2022 entries replaced with last listed capacity, operator history (from 2013-2022 listings) and footnotes (scripts/28_notes_fixes.py). Tesoro Martinez shows 161,000 b/cd, matching EIA Today in Energy id=48636. Chevron's dated 2013 idle footnote is not shown in the popup; it remains in the notes table.
+- Phillips 66 Rodeo: added "Stopped processing crude oil in 2024" to the popup and notes table (Oil & Gas Journal, April 2, 2024; scripts/28_notes_fixes.py).

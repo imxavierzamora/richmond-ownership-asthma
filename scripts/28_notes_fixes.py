@@ -75,5 +75,20 @@ for name in ("index.html", "maps/richmond_map_detailed_3_tabs.html"):
             "(eia.gov/petroleum/refinerycapacity/archive/). The popup on the map shows each refinery's last listed capacity; for the Tesoro plant in Martinez, that is the 161,000 EIA reported after it closed (eia.gov/todayinenergy/detail.php?id=48636).")
     s = sub(s, """(r.notes.length?". "+r.notes.join("; ")+".":"");""",
             """(r.notes.length?". "+r.notes.join("; ")+".":"")+(r.id==="p66_rodeo"?" Stopped processing crude oil in 2024 (Oil & Gas Journal, April 2, 2024).":"");""")
+    # Refinery name labels: ordinary arrow (no question mark) and no oval outline on click; keyboard focus still shows.
+    s = sub(s, ".reflbl.hov{pointer-events:auto;cursor:help}",
+            ".reflbl.hov{pointer-events:auto;cursor:default}\n.reflbl.hov:focus{outline:none}\n.reflbl.hov:focus-visible{fill:#0b5fff;text-decoration:underline}")
+    # Asthma notes: three periods, the state's small-count cutoff and missing years.
+    # Cutoffs: CHHS dataset page, "De-Identification Method". Counts: the project's copy of the state file (checked Dec. 14, 2026).
+    s = sub(s, "<li>Each value is the unweighted average of a ZIP area's annual rates for the years in the period that have a reported rate, as published by the California Department of Public Health. The number of years used is shown in the panel.</li>",
+            "<li>Each value is the unweighted average of a ZIP area's annual child rates for the years in the period that have a published rate (California Department of Public Health). The panel shows how many years were used. The averages are this project's calculation, not a state figure.</li>")
+    s = sub(s, "<li>Periods are split at 2015/2016 and at 2020 because of a possible comparability break in the series and because of pandemic-era changes in care-seeking. Both are noted but not adjusted for.</li>",
+            "<li>Years are grouped as 2013\u20132015, 2016\u20132019 and 2020\u20132022. The breaks reflect the Oct. 1, 2015, change in diagnosis coding (ICD-9-CM to ICD-10-CM) and the COVID-19 pandemic. October through December 2015 use the new codes but fall in the first period. Neither break is adjusted for.</li>\n"
+            "        <li>The state file also has 2023, which is not used. From 2022 to 2023, child visits in it rose while age-adjusted rates fell. This project has not confirmed why.</li>\n"
+            "        <li>Why some years are missing: The state <a href=\"https://data.chhs.ca.gov/dataset/asthma-emergency-department-visit-rates\">suppresses small counts</a>. For children, it withholds counts under 11 and does not publish a rate based on fewer than 12 visits. The project's copy of the file has no ZIP code and year with fewer than 12 visits. A missing year does not mean zero visits.</li>\n"
+            "        <li>Because low-count years drop out, a period average may run higher than one that included every year. In 2020\u20132022, 14 of the 31 Contra Costa ZIP codes with an average rest on a single year, and 11 have all three.</li>")
+    s = sub(s, "Years without a dot have no reported rate.", "Years without a dot have no published rate. The state does not publish a rate based on fewer than 12 visits.")
+    s = sub(s, "No rate for this ZIP area in the CDPH file (2013\u20132022, child age group)." if "(2013\u20132022, child" in s else "No rate for this ZIP area in the CDPH file (2013–2022, child age group).",
+            "No rate for this ZIP area in the CDPH file (2013–2022, child age group). The state does not publish a rate based on fewer than 12 visits.")
     p.write_text(s, encoding="utf-8")
     print("patched", name)

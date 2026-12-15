@@ -43,6 +43,7 @@ The raw assessor roll, parcel shapefiles, CDPH workbook and other row-level file
 - The inside-vs.-outside comparison uses two different outside groups: renters, income and other survey measures compare the 4 ZIP areas with at least half of their residential parcels inside the 3-mile ring with the other 32 ZIP areas; the non-owner-occupied-looking homes figure compares single-family parcels inside the ring (24,802) with those in the rest of Contra Costa County (277,719). The gap between them ranges from 6.0 to 11.8 points across nine alternate rules, so cite it as at least about 6 points.
 - Rates describe areas, not individual children or households.
 - The 3-mile ring extends into Marin County. Parcel figures cover Contra Costa County only.
+- Missing asthma years: the state suppresses child counts under 11 and publishes no rate on fewer than 12 visits ([dataset page](https://data.chhs.ca.gov/dataset/asthma-emergency-department-visit-rates), "De-Identification Method"). The project's copy of the file has no row under 12 visits. A missing year is not zero visits, and period averages built from fewer years may run high. In 2020–2022, 14 of 31 Contra Costa ZIP codes with an average rest on one year.
 - 2020 to 2022 asthma counts overlap the pandemic and should not be read as a trend.
 - Some Census estimates have wide margins of error. Income is top-coded at $250,001.
 - The pages were tested only in headless Chromium.

@@ -13,6 +13,8 @@
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
+.skip{position:absolute;left:8px;top:-60px;z-index:1000;background:#fff;color:#243746;padding:8px 14px;border:2px solid #0b57d0;border-radius:4px;font:600 14px system-ui,sans-serif}
+.skip:focus{top:8px}
 html{color-scheme:light}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--accent2)}
@@ -384,6 +386,8 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
 </style>
 </head>
 <body>
+<a class="skip" href="#tblBtn">Skip map and go to data table and notes</a>
+<main id="main">
 <div id="mapwrap" class="stage" role="tabpanel" aria-labelledby="tab-ring">
   <svg id="map" role="group" aria-label="Map of Contra Costa County ZIP areas. Each ZIP area is a button. The full data are in the data table, opened from the toolbar." xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -414,11 +418,11 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
   <p class="layerdesc" id="layerDesc" aria-live="polite"></p>
   <p class="hintline">Double-click empty map to recenter.</p>
 </section>
-  <aside id="panelCard" class="card panel" hidden aria-label="Details">
+  <section id="panelCard" class="card panel" hidden aria-label="Details" tabindex="0">
     <div class="phead"><button class="btn" type="button" id="closeP">Close</button></div>
     <div id="panel" aria-live="polite"></div>
     <div class="morehint" id="moreHint" hidden aria-hidden="true"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></div>
-  </aside>
+  </section>
 </aside>
 
 <div class="topbar float" id="topbar">
@@ -520,6 +524,7 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
     <li>Analysis steps, rules and sensitivity checks are recorded in the project's analysis log so the work can be replicated.</li>
   </ul>
 </section>
+</main>
 <footer>Built Dec. 9, 2026 for J221 Data Visualization, UC Berkeley Graduate School of Journalism. Colors are adapted from ColorBrewer sequential palettes, which are designed to stay distinguishable for most color-blind readers. This page works offline.</footer>
   </div>
 </dialog>
@@ -950,6 +955,7 @@ function tipHTML(z){
   return h+`<div class="hint">Click for the full profile</div>`;
 }
 function tipAt(x,y,z){
+  x=Math.min(Math.max(x,8),innerWidth-8); y=Math.min(Math.max(y,8),innerHeight-8);
   tip.innerHTML=tipHTML(z); tip.classList.add("on");
   const w=tip.offsetWidth,h=tip.offsetHeight;
   let l=x+16,t=y+16;

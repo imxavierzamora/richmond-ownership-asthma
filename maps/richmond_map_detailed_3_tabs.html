@@ -410,6 +410,23 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
   #dIntro .act{width:240px;min-height:46px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);font:700 15px var(--sans);cursor:pointer}
   #dIntro #introGo{background:var(--ink);color:#fff}
 }
+#tour{display:none}
+@media (min-width:821px){
+  #tour.on{display:block;position:fixed;inset:0;z-index:4500;pointer-events:none}
+  #tour .hole{position:absolute;border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 0 9999px rgba(12,20,28,.7);transition:left .5s ease,top .5s ease,width .5s ease,height .5s ease;pointer-events:none}
+  #tour .tc{pointer-events:auto;position:absolute;width:300px;background:#fff;color:var(--ink);border-radius:12px;padding:16px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:left .5s ease,top .5s ease;font-family:var(--sans)}
+  #tour .tc small{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  #tour .tc h3{font:700 19px/1.25 var(--serif);margin:6px 0 14px}
+  #tour .tc p:empty{display:none}
+  #tour .tc p{font-size:14.5px;line-height:1.5;margin:0 0 14px}
+  #tour .ar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+  #tour .tb{display:flex;align-items:center;gap:8px}
+  #tour .tb button{min-height:38px;padding:0 14px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 13.5px var(--sans);cursor:pointer}
+  #tour .tb [data-a=next]{background:var(--ink);color:#fff}
+  #tour .tb [data-a=skip]{border:0;padding:0;margin-right:auto;font-weight:600;text-decoration:underline}
+  #tour .tb [hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){ #tour .hole,#tour .tc{transition:none} }
+}
 </style>
 </head>
 <body>
@@ -1426,6 +1443,48 @@ $("panelCard").addEventListener("scroll",schedMore); window.addEventListener("re
   b.onclick=show; $("topbar").prepend(b);
   addEventListener("resize",()=>{ if(!desk()) hide(); });
   if(desk()){ d.style.transition="none"; show(); requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.transition="")); }
+}
+/* ---------- desktop: walkthrough after the intro slides away ---------- */
+{ const ringEl=()=>[...document.querySelectorAll("#mapwrap path, #mapwrap circle")].filter(e=>getComputedStyle(e).strokeDasharray!=="none").sort((a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return q.width*q.height-p.width*p.height;})[0];
+  const box=f=>()=>({getBoundingClientRect:()=>{ const [l,t,r,b]=f(); return {left:l,top:t,right:r,bottom:b,width:r-l,height:b-t}; }});
+  const R=id=>$(id).getBoundingClientRect();
+  const steps=[
+   {el:()=>$("topbar"),pad:0,at:"below",t:"Here\u2019s the Navigation Bar",p:""},
+   {el:box(()=>[R("left").right+10,R("topbar").bottom+6,innerWidth-6,innerHeight-6]),pad:0,at:"inside",t:"Here\u2019s the Map & Legend",p:""},
+   {el:box(()=>{ const a=R("bottombar"),b=R("panelCard"); return [a.left,a.top,Math.max(a.right,b.right),b.bottom]; }),pad:6,at:"right",t:"And here are the Topics & their data",p:""}];
+  const o=document.createElement("div"); o.id="tour"; o.setAttribute("role","dialog"); o.setAttribute("aria-labelledby","tourT");
+  o.innerHTML='<div class="hole"></div><svg class="ar" aria-hidden="true"><defs><marker id="tourHead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs><path class="al" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" marker-end="url(#tourHead)"/><path class="al2" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" marker-end="url(#tourHead)"/></svg><div class="tc"><small></small><h3 id="tourT"></h3><p aria-live="polite"></p><div class="tb"><button type="button" data-a="skip">Skip</button><button type="button" data-a="back">Back</button><button type="button" data-a="next"></button></div></div>';
+  document.body.appendChild(o);
+  const q=x=>o.querySelector(x), hole=q(".hole"), card=q(".tc"); let i=0, seen=false;
+  const place=()=>{ const st=steps[i], e=st.el(); if(!e) return;
+    const b=e.getBoundingClientRect(), W=innerWidth,H=innerHeight;
+    const x=Math.max(4,b.left-st.pad), y=Math.max(4,b.top-st.pad), w=Math.min(W-4,b.right+st.pad)-x, h=Math.min(H-4,b.bottom+st.pad)-y;
+    Object.assign(hole.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
+    const cw=300,ch=card.offsetHeight,g=16;
+    const L=R("left").right, cx=Math.min(W-cw-16,Math.max((W-cw)/2,L+110)), cy=Math.round(H*.175), my=cy+ch/2;
+    card.style.left=cx+"px"; card.style.top=cy+"px";
+    let d,d2="";
+    if(st.at==="below"){ const sx=cx+cw/2, ey=R("topbar").bottom+10; d=`M${sx} ${cy-10} Q${sx-10} ${(cy+ey)/2} ${sx+95} ${ey}`; }
+    else if(st.at==="inside"){ const g2=R("legend"), ex=g2.left+g2.width*.6; d=`M${cx+cw+12} ${my} Q${ex} ${my} ${ex} ${g2.top-12}`;
+      const rg=ringEl(); if(rg){ const rb=rg.getBoundingClientRect(), tx=rb.left+rb.width*.58, ty=rb.top+rb.height*.4, sx=cx+cw*.5, sy=cy+ch+10; d2=`M${sx} ${sy} C${sx} ${(sy+ty)/2} ${tx} ${(sy+ty)/2} ${tx} ${ty}`; } }
+    else{ const ex=L+16, sx=cx-12, k=(sx-ex)*.55, to=ey=>`M${sx} ${my} C${sx-k} ${my} ${ex+k} ${ey} ${ex} ${ey}`, tb=R("bottombar"), pb=R("panelCard");
+      d=to(Math.min(pb.bottom-40,Math.max(pb.top+60,my+190))); d2=to(tb.top+tb.height/2); }
+    q(".al").setAttribute("d",d); q(".al2").setAttribute("d",d2); };
+  const go=n=>{ i=n; const st=steps[i];
+    q("small").textContent=(i+1)+" of "+steps.length; q("h3").textContent=st.t; q(".tc p").textContent=st.p;
+    q("[data-a=back]").hidden=!i; q("[data-a=next]").textContent=i===steps.length-1?"OK":"Next";
+    place(); q("[data-a=next]").focus({preventScroll:true}); };
+  const end=()=>o.classList.remove("on");
+  o.addEventListener("click",e=>{ const a=e.target.dataset.a;
+    if(a==="skip") end(); else if(a==="back") go(i-1); else if(a==="next") i===steps.length-1?end():go(i+1); });
+  document.addEventListener("click",e=>{ if(!o.classList.contains("on")||o.contains(e.target)) return;
+    if(e.target.closest(".aboutbtn,[role=tab]")){ end(); return; }
+    requestAnimationFrame(place); },true);
+  addEventListener("keydown",e=>{ if(o.classList.contains("on")&&e.key==="Escape") end(); });
+  addEventListener("resize",()=>{ if(innerWidth<=820) end(); else if(o.classList.contains("on")) requestAnimationFrame(place); });
+  $("introGo").addEventListener("click",()=>{ if(seen||innerWidth<=820) return; seen=true;
+    if(S.tab!=="ring") setTab("ring"); if(S.sel) select(null);
+    o.classList.add("on"); go(0); setTimeout(()=>{ if(o.classList.contains("on")) go(i); },700); });
 }
 { const h0=location.hash.replace("#",""); setTab(TABS[h0]?h0:((h0==="rich"||h0==="county")?"explore":"ring")); }
 renderTable();

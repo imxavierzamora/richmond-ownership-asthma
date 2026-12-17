@@ -427,6 +427,21 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
   #tour .tb [hidden]{display:none}
   @media (prefers-reduced-motion:reduce){ #tour .hole,#tour .tc{transition:none} }
 }
+#sparkTip{position:fixed;z-index:4000;pointer-events:none;background:#243746;color:#fff;font:600 12px var(--sans);padding:6px 9px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap}
+#sparkTip[hidden]{display:none}
+.panel .qline{margin-top:18px;padding-top:12px;border-top:1px solid var(--rule)}
+@media (min-width:821px){
+  #periodBox legend,.bbar #periodBox legend,.panel h3{font:800 12.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+}
+.leghint{display:none}
+@media (min-width:821px){
+  #bottombar .hintline{display:none !important}
+  .legend .leghint{display:block;font-size:11.5px;color:var(--ink3);margin:2px 0 0;padding-top:7px;border-top:1px solid var(--rule)}
+}
+@media (min-width:821px){ #periodBox legend,.bbar #periodBox legend,.bbar .groups legend{margin-bottom:10px} }
+.bbtitle{display:none}
+@media (min-width:821px){ .bbar .bbtitle{display:block;font:700 28px/33px var(--serif);letter-spacing:-.005em;color:var(--ink);margin:3px 0 10px} }
+.qline{font-weight:700 !important;font-style:italic !important}
 </style>
 </head>
 <body>
@@ -450,6 +465,7 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
     <p class="byline"><b>By Xavier Zamora</b> · Dec. 9, 2026</p>
   </section>
   <section id="bottombar" class="card float bbar" aria-label="Choose what the map shows">
+  <h2 class="bbtitle">What your ZIP says about income, housing and asthma</h2>
   <div class="bbrow">
     <div class="groups" id="layerGroups" role="group" aria-label="Choose what the map shows"></div>
     <fieldset id="periodBox" hidden>
@@ -521,6 +537,7 @@ table.refs thead th{background:var(--card);box-shadow:0 1px 0 var(--ink);font-si
       <h3>Comparing the ring with "outside"</h3>
       <ul>
         <li>For parcels, "outside" means every other taxable residential parcel in Contra Costa County whose center point is beyond the 3-mile ring.</li>
+        <li>For the ownership measures, "outside" means all other residential parcels in Contra Costa County beyond the 3-mile ring. The gap between the inside and outside groups ranged from 6.0 to 11.8 percentage points depending on how "unclear" and trust-held parcels were treated.</li>
         <li>For the survey measures, "inside" is the 4 ZIP areas (94801, 94804, 94805, 94806) where at least half of the residential parcels are inside the ring, and "outside" is the other 32 ZIP areas in the asthma file. These groups follow ZIP area boundaries, so they do not match the circle exactly: for example, about a third of the parcels in 94806 are outside the ring, and 12% of the parcels in 94530 are inside it. Counts are summed over each group and margins of error are pooled by the Census Bureau\u2019s method for sums and proportions (90% level). Median income is a weighted median of ZIP-area medians, so it is approximate and has no margin of error. A tract-based version (25 tracts inside, 214 outside) was used in earlier drafts and was replaced.</li>
         <li>The ring area differs from the rest of the county on every context measure shown (income, poverty, housing age, insurance). None of those differences is adjusted for. A gap in ownership or in asthma visits cannot be attributed to the refinery, to ownership, or to any single factor from this map.</li>
       </ul>
@@ -1032,6 +1049,7 @@ function renderLegend(){
   h+=`<div class="legbar" role="img" aria-label="Color scale from lowest to highest, in ${c.k} classes">`+c.pal.map(p=>`<i style="background:${p}"></i>`).join("")+`</div>`;
   h+=`<div class="legends"><span><b>${f(c.edges[0])}</b><small>lowest</small></span><span><b>${f(c.edges[c.k])}</b><small>highest</small></span></div>`;
   h+=`<div class="swatches" style="margin-top:2px"><span class="sw"><i class="nodata"></i>No data</span><span class="sw"><i class="ringkey"></i>3-mile circle</span><span class="sw"><i class="sitekey"></i>Chevron Richmond</span><span class="sw"><i class="otherkey"></i>Other Refineries</span></div>`;
+  if(S.tab==="explore") h+=`<p class="leghint">Double-click empty map to recenter.</p>`;
   $("legend").innerHTML=h;
 }
 
@@ -1058,18 +1076,24 @@ function spark(z){
   const step=[5,10,20,25,50,100,200].find(v=>v>=mx/3)||200;
   const ticks=[];for(let v=0;v<=mx;v+=step)ticks.push(v);
   ticks.forEach(t=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${ys(t)}" y2="${ys(t)}" stroke="#d3dbe1"/><text x="${pl-5}" y="${ys(t)+3}" text-anchor="end" font-size="9.5" fill="#5d7080">${t}</text>`;});
-  s+=`<line x1="${xs(2015.5)}" x2="${xs(2015.5)}" y1="${pt}" y2="${H-pb}" stroke="#cf112c" stroke-dasharray="3 3"/>`;
   s+=`<rect x="${xs(2019.5)}" y="${pt}" width="${xs(2022)-xs(2019.5)+4}" height="${H-pt-pb}" fill="#cf112c" opacity=".07"/><text x="${xs(2022)+3}" y="${H-pb-4}" text-anchor="end" font-size="8.5" fill="#5d7080">pandemic years</text>`;
   for(let y=2013;y<=2022;y+=3){ s+=`<text x="${xs(y)}" y="${H-8}" text-anchor="${y===2013?"start":(y===2022?"end":"middle")}" font-size="9.5" fill="#5d7080">${y}</text>`; }
   const byY=Object.fromEntries(a.map(d=>[d.y,d]));
   let path="",pen=false;
   for(let y=2013;y<=2022;y++){ const d=byY[y]; if(!d){pen=false;continue;} path+=(pen?"L":"M")+xs(y).toFixed(1)+" "+ys(d.rate).toFixed(1); pen=true; }
   s+=`<path d="${path}" fill="none" stroke="#243746" stroke-width="1.8"/>`;
-  a.forEach(d=>{s+=`<circle cx="${xs(d.y)}" cy="${ys(d.rate)}" r="3.2" fill="#c4510f" stroke="#243746" stroke-width="1"><title>${d.y}: ${d.rate.toFixed(1)} per 10,000 (${d.visits} visits)</title></circle>`;});
+  a.forEach(d=>{s+=`<circle cx="${xs(d.y)}" cy="${ys(d.rate)}" r="3.2" fill="#c4510f" stroke="#243746" stroke-width="1"></circle><circle class="hit" cx="${xs(d.y)}" cy="${ys(d.rate)}" r="11" fill="transparent" data-tip="${d.y}: ${d.rate.toFixed(1)} per 10,000"/>`;});
   s+=`</svg>`;
   return s;
 }
 
+{ const t=document.createElement("div"); t.id="sparkTip"; t.hidden=true; document.body.appendChild(t);
+  const show=e=>{ const c=e.target.closest&&e.target.closest(".spark .hit"); if(!c){ t.hidden=true; return; }
+    t.textContent=c.dataset.tip; t.hidden=false; const r=c.getBoundingClientRect();
+    t.style.left=Math.min(innerWidth-t.offsetWidth-6,Math.max(6,r.left+r.width/2-t.offsetWidth/2))+"px";
+    t.style.top=Math.max(6,r.top-t.offsetHeight-2)+"px"; };
+  document.addEventListener("pointerover",show); document.addEventListener("click",show);
+  document.addEventListener("scroll",()=>{t.hidden=true},true); }
 function panelZip(z){
   const d=zipsObj[z], pr=PERIODS;
   let h=`<h2>ZIP area ${z}</h2>`;
@@ -1080,12 +1104,12 @@ function panelZip(z){
       const o=d.asthma[p];
       h+=row(`${lab} average`,o.rate==null?`<span class="na">no reported rate</span>`:`${o.rate.toFixed(1)} <span class="moe">${o.n} yr${o.n===1?"":"s"}</span>`,S.layer==="asthma"&&p===S.period?"asthma":"__");
     });
-    h+=`</dl>`+spark(z)+`<p class="small" style="margin:0">Annual rates. Hover a dot for visits that year. Years without a dot have no published rate. The state does not publish a rate based on fewer than 12 visits.</p>`;
+    h+=`</dl>`+spark(z)+`<p class="small" style="margin:0">Years without a dot have no published rate.</p>`;
   } else h+=`<p class="na">No rate for this ZIP area in the CDPH file (2013–2022, child age group). The state does not publish a rate based on fewer than 12 visits.</p>`;
   const c=D.ring_cmp;
-  const zr=(name,id,zv,io)=>`<tr class="${S.layer===id?"active":""}"><td>${name}</td><td>${zv}</td><td>${io[0]}</td><td>${io[1]}</td></tr>`;
+  const zr=(name,id,zv,io)=>`<tr class="${S.layer===id?"active":""}"><td>${name}</td><td>${zv}</td><td>${io[0]}</td></tr>`;
   const P=v=>v.toFixed(1)+"%", I=v=>"$"+n0(v), PM=(v,m)=>P(v)+` <span class="moe">±${m.toFixed(1)}</span>`;
-  h+=`<h3>Who lives here (survey, 2020–2024)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Measure</th><th scope="col">This ZIP area</th><th scope="col">Inside ring</th><th scope="col">Outside ring</th></tr></thead><tbody>`+
+  h+=`<h3>Who lives here (survey, 2020–2024)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Measure</th><th scope="col">This ZIP area</th><th scope="col">Inside ring</th></tr></thead><tbody>`+
     zr("Median household income","income",est(d.income,fInc,mInc),[I(c.income[0]),I(c.income[1])])+
     zr("People below poverty level","poverty",est(d.poverty,fPct,mPct),[PM(c.poverty[0],c.poverty_moe[0]),PM(c.poverty[1],c.poverty_moe[1])])+
     zr("Homes that are rented","renter",est(d.renter,fPct,mPct),[PM(c.renter[0],c.renter_moe[0]),PM(c.renter[1],c.renter_moe[1])])+
@@ -1093,14 +1117,14 @@ function panelZip(z){
     zr("People without health insurance","uninsured",est(d.uninsured,fPct,mPct),[PM(c.uninsured[0],c.uninsured_moe[0]),PM(c.uninsured[1],c.uninsured_moe[1])])+`</tbody></table>`;
   h+=`<h3>Who owns (2026 Assessor roll)</h3>`;
   if(d.parcel){
-    h+=`<table class="cmp zcmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">This ZIP area</th><th scope="col">Inside ring</th><th scope="col">Outside ring</th></tr></thead><tbody>`+
+    h+=`<table class="cmp zcmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">This ZIP area</th><th scope="col">Inside ring</th></tr></thead><tbody>`+
       zr("May not be owner-occupied","nonocc",P(d.parcel.sf_nonocc_pct),[P(c.sf_nonocc[0]),P(c.sf_nonocc[1])])+
       zr("Claim homeowner tax break","ho",P(d.parcel.sf_ho_pct),[P(c.sf_ho[0]),P(c.sf_ho[1])])+`</tbody></table>`;
     h+=`<dl class="kv">`+
       row("Single-family and townhouse parcels in this ZIP area",n0(d.parcel.sf_parcels),"__")+
       row("Residential parcels inside the ring",d.parcel.pct_in_ring.toFixed(1)+"%","inring")+`</dl>`;
   } else h+=`<p class="na">Not computed for this ZIP area. Ownership results cover ZIP areas with at least 200 residential parcels.</p>`;
-  h+=`<p class="small">Survey figures: "inside" is the 4 ZIP areas (94801, 94804, 94805, 94806) where most residential parcels are inside the ring; "outside" is the other 32 ZIP areas. Ownership figures: parcels inside the ring versus all other residential parcels in Contra Costa County.</p>`;
+  h+=``;
   return h;
 }
 
@@ -1117,16 +1141,17 @@ function ringOverview(){
     cmpRow("People below poverty level",c.poverty,v=>P(v),c.poverty_moe)+
     cmpRow("Homes built before 1960",c.pre1960,v=>P(v),c.pre1960_moe)+
     cmpRow("People without health insurance",c.uninsured,v=>P(v),c.uninsured_moe)+`</tbody></table>`+
-    `<p class="small">Inside ring: 4 ZIP areas (94801, 94804, 94805, 94806), where most residential parcels are inside the 3-mile ring. Outside ring: the other county ZIP areas. ± is the 90% margin of error. Income figures are weighted medians of ZIP-area medians, so they are approximate and have no margin of error.</p>`;
-  h+=`<h3 class="bold">Who owns (2026 Assessor roll)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">Inside 3-mile ring</th><th scope="col">Outside ring*</th></tr></thead><tbody>`+
+    ``;
+  h+=`<h3 class="bold">Who owns (2026 Assessor roll)</h3><table class="cmp zcmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">Inside 3-mile ring</th><th scope="col">Outside ring</th></tr></thead><tbody>`+
     `<tr><td>May not be owner-occupied</td><td>${P(c.sf_nonocc[0])}</td><td>${P(c.sf_nonocc[1])}</td></tr>`+
     `<tr><td>Claim homeowner tax break</td><td>${P(c.sf_ho[0])}</td><td>${P(c.sf_ho[1])}</td></tr>`+
     `<tr><td>Parcels counted</td><td>${n0(c.sf_nonocc_n[0])}</td><td>${n0(c.sf_nonocc_n[1])}</td></tr></tbody></table>`+
-    `<p class="small">*Outside means all other residential parcels in Contra Costa County beyond the 3-mile ring. The gap between the groups ranged from 6.0 to 11.8 percentage points depending on how "unclear" and trust-held parcels were treated.</p>`;
+    ``;
   return h;
 }
+const QLINE=`<p class="small qline">Questions? Click on the Notes and Sources button above.</p>`;
 function panelDefault(){
-  if(S.tab==="ring") return ringOverview();
+  if(S.tab==="ring") return ringOverview()+QLINE;
   const c=D.ring_cmp, id=S.layer;
   let h=`<h2>Ring and outside, side by side</h2>`;
   const surveyHead=`<thead><tr><th scope="col">Measure</th><th scope="col">Inside ring (4 ZIP areas)</th><th scope="col">Outside ring (32 ZIP areas)</th><th scope="col">All 36 ZIP areas</th></tr></thead>`;
@@ -1137,20 +1162,20 @@ function panelDefault(){
     if(id==="renter") h+=cmpRow("Homes that are rented",c.renter,v=>v.toFixed(1)+"%",c.renter_moe);
     if(id==="pre1960") h+=cmpRow("Homes built before 1960",c.pre1960,v=>v.toFixed(1)+"%",c.pre1960_moe);
     if(id==="uninsured") h+=cmpRow("People without health insurance",c.uninsured,v=>v.toFixed(1)+"%",c.uninsured_moe);
-    h+=`</tbody></table><p class="small">Inside ring: 4 ZIP areas (94801, 94804, 94805, 94806), where most residential parcels are inside the 3-mile ring. Outside ring: the other 32 ZIP areas in the asthma file. Survey estimates, 2020–2024.${id==="income"?" Income figures are weighted medians of ZIP-area medians, so they are approximate and have no margin of error.":" ± is the 90% margin of error."}</p>`;
+    h+=`</tbody></table>`;
   } else if(["nonocc","ho","inring"].includes(id)){
-    h+=`<table class="cmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">Inside 3-mile ring</th><th scope="col">Outside ring*</th></tr></thead><tbody>`;
+    h+=`<table class="cmp"><thead><tr><th scope="col">Single-family and townhouse parcels</th><th scope="col">Inside 3-mile ring</th><th scope="col">Outside ring</th></tr></thead><tbody>`;
     h+=`<tr><td>May not be owner-occupied</td><td>${c.sf_nonocc[0].toFixed(1)}%</td><td>${c.sf_nonocc[1].toFixed(1)}%</td></tr>`;
     h+=`<tr><td>Claim homeowner tax break</td><td>${c.sf_ho[0].toFixed(1)}%</td><td>${c.sf_ho[1].toFixed(1)}%</td></tr>`;
     h+=`<tr><td>Parcels counted</td><td>${n0(c.sf_nonocc_n[0])}</td><td>${n0(c.sf_nonocc_n[1])}</td></tr></tbody></table>`;
-    h+=`<p class="small">*Outside means all other residential parcels in Contra Costa County beyond the 3-mile ring. The gap between the groups ranged from 6.0 to 11.8 percentage points depending on how "unclear" and trust-held parcels were treated.</p>`;
+    h+=``;
   } else {
-    h+=`<p>Click a ZIP area to see its rates by period and a year-by-year line. Four ZIP areas (94801, 94804, 94806, 94805) have most of their residential parcels inside the ring.</p><p class="small">ED visit rates are not compared between ring and outside here, because averaging ZIP rates would ignore population size and this map does not adjust for other differences between areas.</p>`;
+    h+=`<p>Click a ZIP area to see its rates by period and a year-by-year line. Four ZIP areas (94801, 94804, 94806, 94805) have most of their residential parcels inside the ring.</p>`;
   }
   return h;
 }
 
-function renderPanel(){ $("panel").innerHTML = S.sel?panelZip(S.sel):panelDefault(); }
+function renderPanel(){ $("panel").innerHTML = S.sel?panelZip(S.sel)+QLINE:panelDefault(); }
 
 /* ---------- table ---------- */
 const COLS=[
